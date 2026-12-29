@@ -1,0 +1,62 @@
+Rodada 002 do Piloto Orquestrador Nexus
+Tarefa: 002, fluxo de compra no Sauce Demo, https://www.saucedemo.com
+BDD aprovado pelo Marco em 29/12/2026 às 19:15 America/Sao_Paulo
+Rodada final: 29/12/2026 às 19:16 America/Sao_Paulo
+Comando: npm test, playwright test, 2 workers, Chromium headless
+Ambiente: Node v24, @playwright/test ^1.66.1, máquina do Nexus
+
+Resultado por cenário, rodada final limpa:
+  passou  adicionar produto ao carrinho              3.0s
+  passou  remover produto do carrinho                2.7s
+  passou  finalizar compra com sucesso               2.9s
+  passou  checkout sem informar o nome               2.1s
+  passou  cancelar o checkout volta para o carrinho  1.9s
+  mais os 4 cenários de login da rodada 001, todos verdes.
+
+9 passed em 14.2s de suíte, 15.2s de relógio do comando ao fim.
+Código de saída 0.
+
+Saída bruta da rodada final:
+Running 9 tests using 2 workers
+  ok  login com sucesso (2.6s)
+  ok  adicionar produto ao carrinho (3.0s)
+  ok  login com usuário bloqueado (2.4s)
+  ok  remover produto do carrinho (2.7s)
+  ok  login com senha inválida (2.8s)
+  ok  finalizar compra com sucesso (2.9s)
+  ok  login com campos vazios (2.0s)
+  ok  checkout sem informar o nome (2.1s)
+  ok  cancelar o checkout volta para o carrinho (1.9s)
+  9 passed (14.2s)
+
+Seletores mapeados na tela real antes de escrever o código, todos
+data-test: add-to-cart-sauce-labs-backpack, remove-sauce-labs-backpack,
+shopping-cart-badge, shopping-cart-link, inventory-item,
+inventory-item-name, inventory-item-price, checkout, firstName,
+lastName, postalCode, continue, cancel, finish, error,
+subtotal-label, tax-label, total-label, complete-header, title.
+
+Valores lidos na tela: mochila $29.99, imposto $2.40, total $32.39.
+O teste confere subtotal igual ao preço e total igual a subtotal
+mais imposto, centavo a centavo.
+
+Prova da asserção, quebra de propósito, checklist do Marco:
+1. Total esperado aumentado em $1.00: o cenário de compra falhou
+   na asserção do total, código de saída 1. Se o preço ou o imposto
+   mudarem, o teste não passa verde em silêncio.
+2. Mensagem de erro trocada para sobrenome obrigatório: o cenário
+   sem nome falhou esperando a mensagem errada, código de saída 1.
+   Um erro não passa pelo outro.
+Arquivo restaurado depois das duas quebras e rodada final limpa
+acima.
+
+Evidências visuais nesta pasta: rodada-002-resumo.png,
+rodada-002-carrinho.png, rodada-002-erro-sem-nome.png,
+rodada-002-revisao-total.png e rodada-002-compra-concluida.png,
+conferidas visualmente uma a uma.
+
+Nota de ambiente: na máquina do Nexus a saída de rede passa por
+proxy com autenticação e CA própria, que o Chromium não lê do
+ambiente. scripts/rede-nexus.js resolve só quando o proxy existe,
+sem credencial em arquivo. Em máquina comum e no CI a suíte roda
+direto.
