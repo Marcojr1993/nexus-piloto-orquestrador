@@ -1,0 +1,15 @@
+{
+  "name": "piloto-orquestrador",
+  "version": "1.0.0",
+  "description": "Case do Marco: uma esteira de agentes de qualidade com IA, orquestrada pelo Nexus e executada pelo Claude Code, com o Git como ponte.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
