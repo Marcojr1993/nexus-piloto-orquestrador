@@ -37,7 +37,7 @@ estivesse quebrado? Se sim, ele não prova nada.
 
 ## Como rodar os testes
 
-Pré-requisito: Node 18 ou mais novo.
+Pré-requisito: Node 20 ou mais novo.
 
     npm ci
     npx playwright install chromium
