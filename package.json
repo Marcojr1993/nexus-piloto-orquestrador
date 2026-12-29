@@ -4,7 +4,8 @@
   "description": "Case do Marco: uma esteira de agentes de qualidade com IA, orquestrada pelo Nexus e executada pelo Claude Code, com o Git como ponte.",
   "scripts": {
     "test": "playwright test",
-    "test:headed": "playwright test --headed"
+    "test:headed": "playwright test --headed",
+    "painel": "node scripts/servir-painel.js"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala de controle do Piloto Orquestrador Nexus</title>
+<meta name="description" content="Painel standalone da esteira de agentes de qualidade: replay das rodadas e estado ao vivo do GitHub.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div>
+    <p class="selo">Piloto Orquestrador Nexus</p>
+    <h1>Sala de controle da esteira de qualidade</h1>
+    <p class="subtitulo">A party de agentes trabalhando na base, com replay das rodadas e o GitHub ao vivo do lado.</p>
+  </div>
+  <div class="topo-metricas" aria-label="Métricas da rodada em replay">
+    <div class="metrica"><span>Cenários</span><strong id="m-cenarios">-</strong></div>
+    <div class="metrica"><span>Tempo</span><strong id="m-tempo">-</strong></div>
+    <div class="metrica"><span>CI</span><strong id="m-ci">-</strong></div>
+    <div class="metrica"><span>Estado</span><strong id="m-estado">pronto</strong></div>
+  </div>
+</header>
+
+<main class="grade">
+  <section class="cartao cena-cartao" aria-label="Cena da base dos agentes">
+    <div class="cena-cabecalho">
+      <h2 id="titulo-rodada">Carregando rodada</h2>
+      <span class="fonte fonte-replay" id="fonte-dados">Replay: arquivo de eventos da rodada</span>
+    </div>
+
+    <div class="cena-moldura">
+      <canvas id="cena" width="960" height="540" aria-label="Base espacial em pixel art com os oito personagens da esteira nas suas estações"></canvas>
+      <div class="alerta-marco" id="alerta-marco" hidden>Aprovação do Marco pendente no portão dourado</div>
+    </div>
+
+    <div class="dialogo" role="status" aria-live="polite">
+      <div class="dialogo-quem">
+        <span class="dialogo-cor" id="dialogo-cor"></span>
+        <strong id="dialogo-nome">Nexus</strong>
+        <span id="dialogo-classe">Orquestrador</span>
+        <span class="dialogo-hora" id="dialogo-hora"></span>
+      </div>
+      <p id="dialogo-fala">Preparando a base. Escolha a rodada e aperte reproduzir.</p>
+    </div>
+
+    <div class="controles" aria-label="Controles do replay">
+      <label>Rodada
+        <select id="seletor-rodada">
+          <option value="001">001, login</option>
+          <option value="002">002, compra</option>
+        </select>
+      </label>
+      <button id="btn-reproduzir" type="button">Reproduzir</button>
+      <button id="btn-pausar" type="button">Pausar</button>
+      <button id="btn-proximo" type="button">Próximo evento</button>
+      <button id="btn-reiniciar" type="button">Reiniciar</button>
+      <label>Velocidade
+        <select id="seletor-velocidade">
+          <option value="0.6">Calma</option>
+          <option value="1" selected>Apresentação</option>
+          <option value="1.8">Rápida</option>
+          <option value="3">Muito rápida</option>
+        </select>
+      </label>
+      <span class="progresso-texto" id="progresso-texto">Evento 0 de 0</span>
+    </div>
+    <div class="barra-progresso" aria-hidden="true"><div id="barra-progresso"></div></div>
+
+    <ol class="linha-tempo" id="linha-tempo" aria-label="Linha do tempo das etapas"></ol>
+
+    <div class="resultado" id="cartao-resultado" hidden>
+      <h3 id="resultado-titulo">Resultado da rodada</h3>
+      <p id="resultado-detalhe"></p>
+      <ul id="resultado-lista"></ul>
+      <a id="resultado-link" href="#" target="_blank" rel="noopener">Abrir no GitHub</a>
+    </div>
+  </section>
+
+  <aside class="coluna">
+    <section class="cartao" aria-label="Party de agentes">
+      <h2>Party da esteira</h2>
+      <ul class="party" id="party"></ul>
+    </section>
+
+    <section class="cartao" aria-label="Feed de eventos do replay">
+      <div class="cartao-cabecalho">
+        <h2>Feed da rodada</h2>
+        <span class="fonte fonte-replay">Replay: eventos/rodada-NNN.json</span>
+      </div>
+      <ol class="feed" id="feed"></ol>
+      <p class="vazio" id="feed-vazio">Nenhum evento ainda. Aperte reproduzir ou avance um evento.</p>
+    </section>
+
+    <section class="cartao github" aria-label="Estado ao vivo do GitHub">
+      <div class="cartao-cabecalho">
+        <h2>GitHub ao vivo</h2>
+        <span class="fonte fonte-vivo">Tempo real: API pública do GitHub</span>
+      </div>
+      <p class="github-repo">Repositório Marcojr1993/nexus-piloto-orquestrador, consulta a cada 15 segundos, sem token.</p>
+      <div class="github-acoes">
+        <button id="btn-github" type="button">Atualizar agora</button>
+        <span id="github-hora">Ainda não consultado</span>
+      </div>
+      <p class="github-erro" id="github-erro" hidden></p>
+
+      <h3>Pull requests abertos</h3>
+      <ul class="github-lista" id="github-prs"><li class="vazio">Consultando a API do GitHub.</li></ul>
+
+      <h3>Último commit da main</h3>
+      <div id="github-commit"><p class="vazio">Consultando a API do GitHub.</p></div>
+
+      <h3>Execuções recentes do CI</h3>
+      <ul class="github-lista" id="github-ci"><li class="vazio">Consultando a API do GitHub.</li></ul>
+    </section>
+  </aside>
+</main>
+
+<footer class="rodape">
+  <p>Replay vem do arquivo de eventos da rodada. Tempo real vem da API pública do GitHub, com consulta a cada 15 segundos. Sem token, o GitHub limita as consultas por hora; se o limite bater, o painel mantém o último dado bom e avisa na tela.</p>
+</footer>
+
+<script src="painel.js"></script>
+</body>
+</html>
