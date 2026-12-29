@@ -34,3 +34,20 @@ pelo Nexus e executada pelo Claude Code, com o Git como ponte.
 
 A pergunta central de toda revisão: esse teste passaria mesmo se
 estivesse quebrado? Se sim, ele não prova nada.
+
+## Como rodar os testes
+
+Pré-requisito: Node 18 ou mais novo.
+
+    npm ci
+    npx playwright install chromium
+    npm test
+
+Para ver executando na tela, com a janela do navegador aberta:
+
+    npm run test:headed
+
+A suíte roda contra o Sauce Demo público, https://www.saucedemo.com,
+sem servidor local. Evidência de falha, trace e screenshot, fica em
+`test-results/`. A saída de cada rodada do piloto fica em
+`evidencias/`.
