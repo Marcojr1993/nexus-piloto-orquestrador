@@ -1,0 +1,211 @@
+{
+  "agentes": [
+    {
+      "classe": "Orquestrador",
+      "id": "nexus",
+      "nome": "Nexus"
+    },
+    {
+      "classe": "Mapeador",
+      "id": "leitor",
+      "nome": "Leitor de card"
+    },
+    {
+      "classe": "Playwright",
+      "id": "construtor",
+      "nome": "Construtor"
+    },
+    {
+      "classe": "Checklist",
+      "id": "revisor",
+      "nome": "Revisor"
+    },
+    {
+      "classe": "Navegador",
+      "id": "executor",
+      "nome": "Executor"
+    },
+    {
+      "classe": "Eficácia",
+      "id": "fiscal",
+      "nome": "Fiscal"
+    },
+    {
+      "classe": "Defeitos",
+      "id": "diagnostico",
+      "nome": "Diagnóstico"
+    },
+    {
+      "classe": "Aprovação",
+      "id": "marco",
+      "nome": "Marco"
+    }
+  ],
+  "data": "2026-12-29",
+  "eventos": [
+    {
+      "agente": "marco",
+      "animacao": "acenar",
+      "destino": "estacao",
+      "entrega": "leitor",
+      "etapa": "Aprovação do BDD",
+      "fala": "BDD da compra aprovado às 19:15. Quero o total conferido centavo a centavo, com imposto.",
+      "horario": "19:15",
+      "ordem": 1,
+      "status": "aprovado"
+    },
+    {
+      "agente": "leitor",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "entrega": "construtor",
+      "etapa": "Mapeamento",
+      "fala": "Seletores do fluxo de compra mapeados na tela real: produto, carrinho, checkout e total.",
+      "horario": "29/12/2026",
+      "ordem": 2,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "construtor",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "entrega": "revisor",
+      "etapa": "Construção",
+      "fala": "Código construído: tests/compra.spec.js com pages/PaginaCompra.js, somando a suíte do login.",
+      "horario": "29/12/2026",
+      "ordem": 3,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "revisor",
+      "animacao": "apontar",
+      "destino": "estacao",
+      "entrega": "executor",
+      "etapa": "Revisão",
+      "fala": "Checklist conferido: cenário negativo presente, total validado pelo conteúdo, não por retorno 200.",
+      "horario": "29/12/2026",
+      "ordem": 4,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "executor",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "entrega": "fiscal",
+      "etapa": "Execução",
+      "fala": "Execução das 19:16: 9 de 9 verdes em 14,2s. Total $32.39 conferido, mochila $29.99 mais imposto $2.40.",
+      "horario": "19:16",
+      "metricas": {
+        "cenarios": "9 de 9 verdes",
+        "ci": "aguardando",
+        "estado": "executado",
+        "tempo": "14,2s"
+      },
+      "ordem": 5,
+      "status": "sucesso"
+    },
+    {
+      "agente": "diagnostico",
+      "animacao": "dormir",
+      "destino": "estacao",
+      "entrega": null,
+      "etapa": "Prontidão",
+      "fala": "Sem defeito para classificar. Continuo em prontidão, o portão de aprovação é do Marco.",
+      "horario": "29/12/2026",
+      "ordem": 6,
+      "status": "aguardando"
+    },
+    {
+      "agente": "fiscal",
+      "animacao": "apontar",
+      "destino": "estacao",
+      "entrega": "nexus",
+      "etapa": "Prova da asserção",
+      "fala": "Prova feita: total aumentado em $1 falhou e mensagem trocada falhou. A asserção morde de verdade.",
+      "horario": "29/12/2026",
+      "ordem": 7,
+      "status": "sucesso"
+    },
+    {
+      "agente": "nexus",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "entrega": "construtor",
+      "etapa": "Evidências",
+      "fala": "Evidências geradas: carrinho, revisão do total, compra concluída e o resumo da rodada 002.",
+      "horario": "29/12/2026",
+      "ordem": 8,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "construtor",
+      "animacao": "carregar",
+      "destino": "marco",
+      "entrega": "marco",
+      "etapa": "Pull request",
+      "fala": "Branch tarefa/002-fluxo-de-compra no commit 4fed857 e PR #2 aberto. Entregando ao Marco.",
+      "horario": "29/12/2026",
+      "link": "https://github.com/Marcojr1993/nexus-piloto-orquestrador/pull/2",
+      "ordem": 9,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "executor",
+      "animacao": "apontar",
+      "destino": "estacao",
+      "entrega": "marco",
+      "etapa": "CI",
+      "fala": "CI verde nas execuções do GitHub Actions desta rodada. Falta só a palavra do Marco.",
+      "horario": "29/12/2026",
+      "link": "https://github.com/Marcojr1993/nexus-piloto-orquestrador/actions/runs/52625888054",
+      "metricas": {
+        "cenarios": "9 de 9 verdes",
+        "ci": "verde",
+        "estado": "aguardando aprovação",
+        "tempo": "14,2s"
+      },
+      "ordem": 10,
+      "status": "sucesso"
+    },
+    {
+      "agente": "nexus",
+      "animacao": "apontar",
+      "destino": "marco",
+      "entrega": "marco",
+      "etapa": "Entrega",
+      "fala": "Pacote completo no portão: BDD aprovado, prova da asserção, evidências e CI verde. Decisão é sua, Marco.",
+      "horario": "29/12/2026",
+      "link": "https://github.com/Marcojr1993/nexus-piloto-orquestrador/actions/runs/52625940333",
+      "ordem": 11,
+      "status": "aguardando"
+    },
+    {
+      "agente": "marco",
+      "animacao": "acenar",
+      "destino": "estacao",
+      "entrega": null,
+      "etapa": "Aguardando aprovação",
+      "fala": "Estou no portão revisando o PR #2. Sem a minha aprovação, não tem merge.",
+      "horario": "29/12/2026",
+      "metricas": {
+        "cenarios": "9 de 9 verdes",
+        "ci": "verde",
+        "estado": "aguardando Marco",
+        "tempo": "14,2s"
+      },
+      "ordem": 12,
+      "status": "aguardando"
+    }
+  ],
+  "resultado": {
+    "cenarios": "9 de 9 verdes",
+    "ci": "Verde",
+    "detalhe": "Total $32.39 conferido: mochila $29.99 mais imposto $2.40. PR #2 aberto, commit 4fed857.",
+    "estado": "Aguardando aprovação do Marco, sem merge",
+    "link": "https://github.com/Marcojr1993/nexus-piloto-orquestrador/pull/2",
+    "tempo": "14,2s de execução"
+  },
+  "rodada": "002",
+  "tarefa": "Automatizar a compra completa no Sauce Demo conferindo o total com imposto",
+  "titulo": "Fluxo de compra do Sauce Demo"
+}

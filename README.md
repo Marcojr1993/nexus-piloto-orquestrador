@@ -51,3 +51,53 @@ A suíte roda contra o Sauce Demo público, https://www.saucedemo.com,
 sem servidor local. Evidência de falha, trace e screenshot, fica em
 `test-results/`. A saída de cada rodada do piloto fica em
 `evidencias/`.
+
+## Sala de controle: o painel standalone
+
+É a sala de controle visual da esteira: uma base espacial em pixel
+art com os oito personagens da party, o Nexus orquestrando no centro,
+cada agente na sua estação e o Marco no portão dourado de aprovação.
+Serve para mostrar ao gestor, em tempo real, o que a esteira fez e o
+que está acontecendo no GitHub. HTML, CSS e JavaScript puros, sem
+framework e sem dependência externa.
+
+### Rodar no desktop, em um comando
+
+    npm run painel
+
+Depois abra http://localhost:4173/painel/ no navegador. Para
+encerrar, Ctrl+C no terminal.
+
+### Publicar no GitHub Pages, para mostrar ao gestor
+
+Ativar o Pages é uma configuração manual única no GitHub: Settings,
+Pages, Source em Deploy from a branch, branch `main`, pasta
+`/ (root)`. Feito isso uma vez, o painel fica público em
+https://marcojr1993.github.io/nexus-piloto-orquestrador/painel/ e cada
+merge na `main` atualiza a página sozinho.
+
+### O que é tempo real e o que é replay
+
+- **Tempo real** vem da API pública do GitHub, consultada a cada 15
+  segundos: pull requests abertos, último commit da `main` e
+  execuções recentes do CI, com link para cada um. É polling, então
+  pode levar até 15 segundos para algo novo aparecer. Sem token, o
+  GitHub limita as consultas por hora; se o limite bater, o painel
+  avisa na tela e mantém o último dado bom.
+- **Replay** vem do arquivo de eventos da rodada,
+  `eventos/rodada-NNN.json`. É a história gravada da rodada: quem fez
+  o quê, em que ordem, com qual resultado. Dá para reproduzir,
+  pausar, avançar evento a evento e mudar a velocidade, no ritmo de
+  uma apresentação.
+
+A tela rotula cada parte, para ninguém confundir o que é história
+gravada com o que é o GitHub agora.
+
+### Como a esteira grava as próximas rodadas
+
+Ao fim de cada rodada, a esteira grava `eventos/rodada-NNN.json` com
+os eventos verdadeiros da rodada e o arquivo entra no mesmo pull
+request do código. Assim o replay nasce junto com a entrega, sem
+trabalho manual depois. O formato do JSON, campo a campo, está em
+[painel/README.md](painel/README.md), junto com o passo a passo
+completo do painel.

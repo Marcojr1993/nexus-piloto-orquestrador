@@ -1,0 +1,221 @@
+{
+  "agentes": [
+    {
+      "classe": "Orquestrador",
+      "id": "nexus",
+      "nome": "Nexus"
+    },
+    {
+      "classe": "Mapeador",
+      "id": "leitor",
+      "nome": "Leitor de card"
+    },
+    {
+      "classe": "Playwright",
+      "id": "construtor",
+      "nome": "Construtor"
+    },
+    {
+      "classe": "Checklist",
+      "id": "revisor",
+      "nome": "Revisor"
+    },
+    {
+      "classe": "Navegador",
+      "id": "executor",
+      "nome": "Executor"
+    },
+    {
+      "classe": "Eficácia",
+      "id": "fiscal",
+      "nome": "Fiscal"
+    },
+    {
+      "classe": "Defeitos",
+      "id": "diagnostico",
+      "nome": "Diagnóstico"
+    },
+    {
+      "classe": "Aprovação",
+      "id": "marco",
+      "nome": "Marco"
+    }
+  ],
+  "data": "2026-12-29",
+  "eventos": [
+    {
+      "agente": "nexus",
+      "animacao": "pensar",
+      "destino": "estacao",
+      "entrega": "marco",
+      "etapa": "Orquestração",
+      "fala": "Rodada 001 aberta: login do Sauce Demo. Montei o BDD e espero a aprovação do Marco antes de virar código.",
+      "horario": "29/12/2026",
+      "ordem": 1,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "marco",
+      "animacao": "acenar",
+      "destino": "estacao",
+      "entrega": "leitor",
+      "etapa": "Aprovação do BDD",
+      "fala": "BDD de login aprovado. Pode construir, com seletor mapeado na tela real e asserção de comportamento.",
+      "horario": "29/12/2026",
+      "ordem": 2,
+      "status": "aprovado"
+    },
+    {
+      "agente": "leitor",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "entrega": "construtor",
+      "etapa": "Mapeamento",
+      "fala": "Seletores mapeados na tela real do Sauce Demo, todos por data-test. Nada de chute.",
+      "horario": "29/12/2026",
+      "ordem": 3,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "construtor",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "entrega": "revisor",
+      "etapa": "Construção",
+      "fala": "Código construído: tests/login.spec.js com a página em pages/PaginaLogin.js. Cada teste roda sozinho.",
+      "horario": "29/12/2026",
+      "ordem": 4,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "revisor",
+      "animacao": "apontar",
+      "destino": "estacao",
+      "entrega": "executor",
+      "etapa": "Revisão",
+      "fala": "Checklist conferido item a item. A asserção valida comportamento, não só carregamento de tela.",
+      "horario": "29/12/2026",
+      "ordem": 5,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "executor",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "entrega": "fiscal",
+      "etapa": "Execução",
+      "fala": "Execução das 18:31: 4 cenários verdes em 8,4s. Sucesso 2,4s, bloqueado 1,7s, senha inválida 1,8s, campos vazios 1,5s.",
+      "horario": "18:31",
+      "metricas": {
+        "cenarios": "4 de 4 verdes",
+        "ci": "aguardando",
+        "estado": "executado",
+        "tempo": "8,4s"
+      },
+      "ordem": 6,
+      "status": "sucesso"
+    },
+    {
+      "agente": "diagnostico",
+      "animacao": "dormir",
+      "destino": "estacao",
+      "entrega": null,
+      "etapa": "Prontidão",
+      "fala": "Nenhuma falha para diagnosticar nesta rodada. Fico em prontidão, só acordo se algo quebrar.",
+      "horario": "29/12/2026",
+      "ordem": 7,
+      "status": "aguardando"
+    },
+    {
+      "agente": "fiscal",
+      "animacao": "apontar",
+      "destino": "estacao",
+      "entrega": "nexus",
+      "etapa": "Prova da asserção",
+      "fala": "Prova feita: duas quebras de propósito e o teste falhou nas duas. Ele não passaria quebrado.",
+      "horario": "29/12/2026",
+      "ordem": 8,
+      "status": "sucesso"
+    },
+    {
+      "agente": "nexus",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "entrega": "construtor",
+      "etapa": "Evidências",
+      "fala": "Evidências geradas: screenshots de cada cenário e o resumo em evidencias/rodada-001.txt.",
+      "horario": "29/12/2026",
+      "ordem": 9,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "construtor",
+      "animacao": "carregar",
+      "destino": "marco",
+      "entrega": "marco",
+      "etapa": "Pull request",
+      "fala": "Branch tarefa/001-login publicada e PR #1 aberto para a aprovação do Marco.",
+      "horario": "29/12/2026",
+      "link": "https://github.com/Marcojr1993/nexus-piloto-orquestrador/pull/1",
+      "ordem": 10,
+      "status": "trabalhando"
+    },
+    {
+      "agente": "executor",
+      "animacao": "apontar",
+      "destino": "estacao",
+      "entrega": "marco",
+      "etapa": "CI",
+      "fala": "CI verde em 38s na execução do GitHub Actions. A suíte prova o mesmo fora da máquina local.",
+      "horario": "29/12/2026",
+      "link": "https://github.com/Marcojr1993/nexus-piloto-orquestrador/actions/runs/52622902266",
+      "metricas": {
+        "cenarios": "4 de 4 verdes",
+        "ci": "verde em 38s",
+        "estado": "aguardando aprovação",
+        "tempo": "8,4s"
+      },
+      "ordem": 11,
+      "status": "sucesso"
+    },
+    {
+      "agente": "marco",
+      "animacao": "comemorar",
+      "destino": "estacao",
+      "entrega": "nexus",
+      "etapa": "Aprovação final",
+      "fala": "Aprovado. Merge feito no commit 8c6edc4. Rodada 001 encerrada com prova e evidência.",
+      "horario": "29/12/2026",
+      "metricas": {
+        "cenarios": "4 de 4 verdes",
+        "ci": "verde em 38s",
+        "estado": "merge feito",
+        "tempo": "8,4s"
+      },
+      "ordem": 12,
+      "status": "aprovado"
+    },
+    {
+      "agente": "nexus",
+      "animacao": "comemorar",
+      "destino": "estacao",
+      "entrega": null,
+      "etapa": "Encerramento",
+      "fala": "Missão cumprida, party. Login automatizado, provado e mergeado. Próxima rodada quando o Marco chamar.",
+      "horario": "29/12/2026",
+      "ordem": 13,
+      "status": "sucesso"
+    }
+  ],
+  "resultado": {
+    "cenarios": "4 de 4 verdes",
+    "ci": "Verde em 38s",
+    "detalhe": "Sucesso 2,4s, bloqueado 1,7s, senha inválida 1,8s, campos vazios 1,5s. Merge no commit 8c6edc4.",
+    "estado": "Concluída, merge feito",
+    "link": "https://github.com/Marcojr1993/nexus-piloto-orquestrador/pull/1",
+    "tempo": "8,4s de execução"
+  },
+  "rodada": "001",
+  "tarefa": "Automatizar os cenários de login do Sauce Demo com Playwright",
+  "titulo": "Login do Sauce Demo"
+}
