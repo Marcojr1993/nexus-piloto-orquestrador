@@ -242,3 +242,15 @@ h1 { margin: 0; font-size: clamp(26px, 4vw, 42px); line-height: 1.08; }
 }
 
 .party .status { font-size: 10px; padding: 3px 7px; }
+
+.tempos { margin-top: 16px; border-top: 1px solid var(--borda); padding-top: 12px; }
+.tempos h3 { margin: 0; font-size: 16px; color: var(--dourado); }
+.tempos-nota { color: var(--muted); margin: 0 0 10px; line-height: 1.45; font-size: 14px; }
+.tempos-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.tempos-lista li { background: rgba(10,16,48,.65); border: 1px solid var(--borda); border-radius: 10px; padding: 8px 11px; line-height: 1.4; }
+.tempos-lista .etapa { font-weight: 800; display: block; }
+.tempos-lista .duracao { font-weight: 800; color: var(--muted); }
+.tempos-lista li.medido { border-color: #1f7a45; }
+.tempos-lista li.medido .duracao { color: #8ef0b6; }
+.tempos-lista .fonte-medida { display: block; color: var(--muted); font-size: 12px; }
+.resultado a { margin-right: 16px; font-weight: 700; }

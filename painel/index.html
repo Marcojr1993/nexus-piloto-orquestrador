@@ -71,11 +71,21 @@
 
     <ol class="linha-tempo" id="linha-tempo" aria-label="Linha do tempo das etapas"></ol>
 
+    <div class="tempos" aria-label="Tempo por etapa da rodada">
+      <div class="cartao-cabecalho">
+        <h3>Tempo por etapa</h3>
+        <span class="fonte fonte-replay">Medido dos eventos registrados</span>
+      </div>
+      <p class="tempos-nota">Duração só nasce de horário registrado no evento. Etapa sem horário aparece como não registrado, nunca estimado.</p>
+      <ul class="tempos-lista" id="tempos-etapa"></ul>
+    </div>
+
     <div class="resultado" id="cartao-resultado" hidden>
       <h3 id="resultado-titulo">Resultado da rodada</h3>
       <p id="resultado-detalhe"></p>
       <ul id="resultado-lista"></ul>
       <a id="resultado-link" href="#" target="_blank" rel="noopener">Abrir no GitHub</a>
+      <a id="resultado-relatorio" href="#" target="_blank" rel="noopener">Relatório de evidência da rodada</a>
     </div>
   </section>
 

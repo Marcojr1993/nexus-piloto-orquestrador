@@ -123,6 +123,58 @@ function atualizarMetricas(metricas) {
   if (metricas.estado) el('m-estado').textContent = metricas.estado;
 }
 
+/* Tempo por etapa, mesma regra de scripts/medir-etapas.js:
+   duracao so de horario registrado, resto e nao registrado. */
+function minutosDoDia(horario) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(horario || '').trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+function formatarDuracao(segundos) {
+  if (segundos == null) return 'não registrado';
+  if (segundos < 60) return segundos + 's';
+  const min = Math.floor(segundos / 60), seg = segundos % 60;
+  return seg ? min + 'min ' + seg + 's' : min + 'min';
+}
+function montarTempos() {
+  const lista = el('tempos-etapa');
+  lista.textContent = '';
+  const eventos = rodadaAtual.eventos;
+  eventos.forEach((ev, i) => {
+    let segundos = null, fonte = 'sem horário registrado no evento';
+    if (ev.inicio && ev.fim) {
+      const d = (Date.parse(ev.fim) - Date.parse(ev.inicio)) / 1000;
+      if (Number.isFinite(d) && d >= 0) { segundos = Math.round(d); fonte = 'início e fim registrados'; }
+    } else if (typeof ev.duracaoSegundos === 'number') {
+      segundos = ev.duracaoSegundos; fonte = 'duração registrada no evento';
+    } else {
+      const atual = minutosDoDia(ev.horario);
+      let j = i - 1;
+      while (j >= 0 && minutosDoDia(eventos[j].horario) == null) j--;
+      const anterior = j >= 0 ? minutosDoDia(eventos[j].horario) : null;
+      if (atual != null && anterior != null && atual >= anterior) {
+        segundos = (atual - anterior) * 60;
+        fonte = 'segmento desde ' + eventos[j].etapa + ' (' + eventos[j].horario + ')' +
+          (j < i - 1 ? ', incluindo etapas intermediárias sem horário' : '');
+      } else if (atual != null) {
+        fonte = 'horário registrado, sem anterior com horário';
+      }
+    }
+    const li = document.createElement('li');
+    if (segundos != null) li.className = 'medido';
+    const etapa = document.createElement('span');
+    etapa.className = 'etapa';
+    etapa.textContent = ev.etapa + ' · ' + (agentes[ev.agente] ? agentes[ev.agente].nome : ev.agente);
+    const duracao = document.createElement('span');
+    duracao.className = 'duracao';
+    duracao.textContent = formatarDuracao(segundos);
+    const fonteEl = document.createElement('span');
+    fonteEl.className = 'fonte-medida';
+    fonteEl.textContent = fonte;
+    li.append(etapa, duracao, fonteEl);
+    lista.appendChild(li);
+  });
+}
+
 function montarLinhaTempo() {
   const ol = el('linha-tempo');
   ol.textContent = '';
@@ -403,6 +455,7 @@ function reiniciar() {
     'Base pronta para a rodada ' + rodadaAtual.rodada + ': ' + rodadaAtual.tarefa +
     '. Aperte reproduzir para ver a party trabalhando.', '');
   montarLinhaTempo();
+  montarTempos();
   atualizarLinhaTempo();
 }
 
@@ -553,6 +606,8 @@ function encerrarRodada() {
     li.textContent = texto;
     lista.appendChild(li);
   }
+  const relatorio = el('resultado-relatorio');
+  relatorio.href = '../relatorios/rodada-' + rodadaAtual.rodada + '.md';
   const link = el('resultado-link');
   if (r.link && r.link.startsWith('https://github.com/')) {
     link.href = r.link; link.hidden = false;

@@ -132,6 +132,14 @@ Raiz do arquivo:
   - `link`: URL opcional no GitHub, aparece no feed do evento.
   - `metricas`: objeto opcional com `cenarios`, `tempo`, `ci` e
     `estado`, para atualizar os cartões do topo neste evento.
+  - `inicio` e `fim`: instantes ISO opcionais da etapa. Com os dois,
+    o painel e o relatório mostram a duração exata da etapa. Sem
+    eles, só há medida quando dois eventos têm `horario` em HH:MM,
+    e aí o número é o segmento entre eles, rotulado como segmento.
+    Etapa sem horário aparece como não registrado, nunca estimado.
+    Para registrar com horário real automático, use
+    `node scripts/registrar-evento.js` e confira com
+    `node scripts/medir-etapas.js eventos/rodada-NNN.json`.
 
 Exemplo curto, um evento só:
 
@@ -177,3 +185,6 @@ Exemplo curto, um evento só:
 - `eventos/rodada-NNN.json`: replay de cada rodada, fora da pasta do
   painel, gravado pela esteira.
 - `scripts/servir-painel.js`: servidor local sem dependência.
+- `scripts/registrar-evento.js`: registra evento com horário real.
+- `scripts/medir-etapas.js`: tempo por etapa a partir dos eventos.
+- `relatorios/rodada-NNN.md`: relatório de evidência padronizado.
