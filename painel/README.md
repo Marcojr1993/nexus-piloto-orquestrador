@@ -57,7 +57,11 @@ São duas fontes diferentes, e a tela rotula cada uma:
   reproduzir, pausar, próximo evento, reiniciar e velocidade.
 - **Tempo real** vem da API pública do GitHub, consultada a cada 15
   segundos, sem token: pull requests abertos, último commit da `main`
-  e execuções recentes do CI, sempre com link para o GitHub.
+  e execuções recentes do CI, sempre com link para o GitHub. A
+  consulta usa cache ETag: quando nada mudou, o GitHub responde 304
+  e essa resposta não conta no limite de consultas sem token. Com a
+  aba oculta, a consulta pausa e a tela avisa; a contagem para a
+  próxima consulta fica visível no cartão do GitHub.
 
 Limite honesto do tempo real: é polling, não é instantâneo. O painel
 pergunta ao GitHub a cada 15 segundos, então um PR novo pode levar
@@ -66,6 +70,17 @@ consultas por hora por endereço IP. Se o limite bater ou a rede
 falhar, o painel mostra o aviso na tela, mantém o último dado bom com
 o horário da última consulta e a cena continua funcionando. Tem um
 botão Atualizar agora para consultar na hora.
+
+## Interação com os bonecos
+
+Passe o mouse, toque ou navegue pelo teclado até um agente na lista
+Party da esteira para ver o cartão dele: o que está fazendo agora, o
+que está pensando, a última entrega e o estado em texto. Clique ou
+toque fixa o cartão e destaca o boneco; Esc ou clique fora fecha. O
+conteúdo acompanha o evento atual do replay, porque nasce do arquivo
+de eventos, não de texto inventado na hora. A animação é a
+representação do replay registrado; tempo real de verdade é só o
+cartão do GitHub ao vivo.
 
 ## Como a esteira grava as próximas rodadas
 
