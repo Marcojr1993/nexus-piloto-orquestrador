@@ -76,8 +76,14 @@ Pages, Source em Deploy from a branch, branch `main`, pasta
 https://marcojr1993.github.io/nexus-piloto-orquestrador/painel/ e cada
 merge na `main` atualiza a página sozinho.
 
-### O que é tempo real e o que é replay
+### O que é ao vivo, tempo real e replay
 
+- **Ao vivo** é a aba padrão do painel: lê o estado atual da rodada
+  no Firebase Realtime Database e anima cada evento real quando ele
+  acontece, com selo AO VIVO só quando conectado, indicador de
+  conexão e horário do último evento. Sem rodada, a sala fica em
+  repouso. É o canal que o emissor da esteira publica, com escrita
+  protegida pelas regras do banco e leitura pública.
 - **Tempo real** vem da API pública do GitHub, consultada a cada 15
   segundos: pull requests abertos, último commit da `main` e
   execuções recentes do CI, com link para cada um. É polling, então
@@ -90,8 +96,8 @@ merge na `main` atualiza a página sozinho.
   pausar, avançar evento a evento e mudar a velocidade, no ritmo de
   uma apresentação.
 
-A tela rotula cada parte, para ninguém confundir o que é história
-gravada com o que é o GitHub agora.
+A tela rotula cada parte, para ninguém confundir o que está
+acontecendo agora com história gravada ou com o GitHub.
 
 ### Como a esteira grava as próximas rodadas
 

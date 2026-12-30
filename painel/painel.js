@@ -52,14 +52,17 @@ let tocando = false;
 let passoManual = false;
 let velocidade = 1;
 let terminou = false;
+let modoAoVivo = false; // aba Ao vivo assume a cena; replay nao sobrescreve
 
 const el = (id) => document.getElementById(id);
 const DURACAO_BASE = 3600; // ms por evento na velocidade de apresentação
 
 function rotuloStatus(status) {
   return {
-    aguardando: 'aguardando', trabalhando: 'trabalhando',
-    sucesso: 'sucesso', aprovado: 'aprovado', atencao: 'atenção'
+    aguardando: 'aguardando', trabalhando: 'trabalhando', pensando: 'pensando',
+    entregando: 'entregando', 'esperando-aprovacao': 'esperando aprovação',
+    sucesso: 'sucesso', aprovado: 'aprovado', atencao: 'atenção',
+    falha: 'falha', desconectado: 'desconectado'
   }[status] || status;
 }
 
@@ -257,8 +260,10 @@ function atualizarPensamento(id, fazendo, pensando) {
 function estadoTexto(a) {
   if (a.ativo && eventoAtual) return 'trabalhando agora neste evento do replay';
   return {
-    aguardando: 'em espera', trabalhando: 'trabalhando',
-    sucesso: 'concluído', aprovado: 'concluído', atencao: 'esperando aprovação'
+    aguardando: 'em espera', trabalhando: 'trabalhando', pensando: 'pensando',
+    entregando: 'entregando', 'esperando-aprovacao': 'esperando aprovação',
+    sucesso: 'concluído', aprovado: 'concluído', atencao: 'esperando aprovação',
+    falha: 'falha registrada', desconectado: 'desconectado, sem sinal'
   }[a.status] || a.status;
 }
 function preencherCartao(id) {
@@ -425,6 +430,7 @@ async function carregarRodada(numero) {
 }
 
 function reiniciar() {
+  if (modoAoVivo) { montarLinhaTempo(); montarTempos(); return; }
   pararReplay();
   indice = -1;
   eventoAtual = null;
@@ -475,6 +481,7 @@ function posicaoDestino(ev, agente) {
 }
 
 function iniciarEvento(novoIndice) {
+  if (modoAoVivo) return;
   const ev = rodadaAtual.eventos[novoIndice];
   if (!ev) { encerrarRodada(); return; }
   indice = novoIndice;
@@ -1033,8 +1040,10 @@ function desenharPersonagem(a, t) {
   ctx.strokeStyle = a.ativo ? a.cor : '#43548f'; ctx.lineWidth = 2;
   ctx.strokeRect(x - largura / 2, placaY, largura, 21);
   const corStatus = {
-    aguardando: '#aab4e0', trabalhando: '#4dd8ff',
-    sucesso: '#3ddc84', aprovado: '#3ddc84', atencao: '#f2c14e'
+    aguardando: '#aab4e0', trabalhando: '#4dd8ff', pensando: '#b388ff',
+    entregando: '#ff9f43', 'esperando-aprovacao': '#f2c14e',
+    sucesso: '#3ddc84', aprovado: '#3ddc84', atencao: '#f2c14e',
+    falha: '#ff6b6b', desconectado: '#8a93b8'
   }[a.status] || '#aab4e0';
   ctx.fillStyle = corStatus;
   ctx.beginPath(); ctx.arc(x - largura / 2 + 11, placaY + 10.5, 5, 0, Math.PI * 2); ctx.fill();
@@ -1094,7 +1103,7 @@ function laco(agora) {
   ultimoQuadro = agora;
   const t = agora / 1000;
 
-  if (eventoAtual && (tocando || passoManual)) {
+  if (!modoAoVivo && eventoAtual && (tocando || passoManual)) {
     avancarEvento(dt * 1000);
   }
   for (const def of DEFINICOES) {
@@ -1102,14 +1111,14 @@ function laco(agora) {
     if (a.pulso > 0) a.pulso = Math.max(0, a.pulso - dt * 1.4);
     const dx = a.alvoX - a.x, dy = a.alvoY - a.y;
     const distancia = Math.hypot(dx, dy);
-    const pausado = eventoAtual && !tocando && !passoManual && a.ativo;
+    const pausado = !modoAoVivo && eventoAtual && !tocando && !passoManual && a.ativo;
     if (distancia > 3 && !pausado) {
       if (movimentoReduzido) {
         a.x = a.alvoX; a.y = a.alvoY; a.velocidade = 0;
       } else {
         // Acelera ao sair e desacelera ao chegar: sem teleporte e
         // sem deslizar, o ciclo de passos acompanha a distância.
-        const teto = 215 * velocidade;
+        const teto = 215 * (modoAoVivo ? 1 : velocidade);
         const alvoVel = Math.min(teto, 55 + distancia * 1.15);
         a.velocidade += (alvoVel - a.velocidade) * Math.min(1, dt * 7);
         const passo = Math.min(distancia, a.velocidade * dt);

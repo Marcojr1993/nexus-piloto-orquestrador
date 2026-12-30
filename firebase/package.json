@@ -1,12 +1,12 @@
 {
-  "description": "Regras, emissor e testes do canal ao vivo do Piloto Orquestrador Nexus (etapas 1 e 2 do plano).",
+  "description": "Regras, emissor e testes do canal ao vivo do Piloto Orquestrador Nexus (etapas 1, 2 e 3 do plano).",
   "devDependencies": {
     "firebase-tools": "^16.0.0"
   },
   "name": "piloto-firebase-regras",
   "private": true,
   "scripts": {
-    "test": "env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY NODE_USE_ENV_PROXY=0 firebase emulators:exec --only database,auth --project demo-piloto-nexus \"node --test regras.test.mjs emissor.test.mjs\""
+    "test": "env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY NODE_USE_ENV_PROXY=0 firebase emulators:exec --only database,auth --project demo-piloto-nexus \"node --test --test-concurrency=1 regras.test.mjs emissor.test.mjs painel-ao-vivo.test.mjs\""
   },
   "type": "module",
   "version": "1.0.0"

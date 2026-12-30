@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sala de controle do Piloto Orquestrador Nexus</title>
-<meta name="description" content="Painel standalone da esteira de agentes de qualidade: replay das rodadas e estado ao vivo do GitHub.">
+<meta name="description" content="Painel standalone da esteira de agentes de qualidade: rodada ao vivo evento por evento, replay das rodadas e estado do GitHub.">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -12,9 +12,9 @@
   <div>
     <p class="selo">Piloto Orquestrador Nexus</p>
     <h1>Sala de controle da esteira de qualidade</h1>
-    <p class="subtitulo">A party de agentes trabalhando na base, com replay das rodadas e o GitHub ao vivo do lado.</p>
+    <p class="subtitulo">A party de agentes trabalhando na base: rodada ao vivo evento por evento, replay rotulado e o GitHub do lado.</p>
   </div>
-  <div class="topo-metricas" aria-label="Métricas da rodada em replay">
+  <div class="topo-metricas" aria-label="Métricas da rodada">
     <div class="metrica"><span>Cenários</span><strong id="m-cenarios">-</strong></div>
     <div class="metrica"><span>Tempo</span><strong id="m-tempo">-</strong></div>
     <div class="metrica"><span>CI</span><strong id="m-ci">-</strong></div>
@@ -24,6 +24,16 @@
 
 <main class="grade">
   <section class="cartao cena-cartao" aria-label="Cena da base dos agentes">
+    <div class="abas" role="tablist" aria-label="Modo do painel">
+      <button id="aba-ao-vivo" type="button" role="tab" aria-selected="true">Ao vivo</button>
+      <button id="aba-replay" type="button" role="tab" aria-selected="false">Replay</button>
+      <span class="selo-ao-vivo" id="selo-ao-vivo" hidden>AO VIVO</span>
+    </div>
+    <div class="barra-ao-vivo" id="barra-ao-vivo" role="status" aria-live="polite">
+      <span class="conexao-estado conexao-conectando" id="conexao-estado">Conectando ao canal ao vivo…</span>
+      <span id="conexao-ultimo">Nenhum evento recebido ainda nesta abertura</span>
+      <span class="aviso-ao-vivo" id="aviso-ao-vivo" hidden></span>
+    </div>
     <div class="cena-cabecalho">
       <h2 id="titulo-rodada">Carregando rodada</h2>
       <span class="fonte fonte-replay" id="fonte-dados">Replay: arquivo de eventos da rodada</span>
@@ -46,7 +56,7 @@
       <p id="dialogo-fala">Preparando a base. Escolha a rodada e aperte reproduzir.</p>
     </div>
 
-    <div class="controles" aria-label="Controles do replay">
+    <div class="controles" id="controles-replay" aria-label="Controles do replay">
       <label>Rodada
         <select id="seletor-rodada">
           <option value="001">001, login</option>
@@ -71,7 +81,7 @@
 
     <ol class="linha-tempo" id="linha-tempo" aria-label="Linha do tempo das etapas"></ol>
 
-    <div class="tempos" aria-label="Tempo por etapa da rodada">
+    <div class="tempos" id="tempos-replay" aria-label="Tempo por etapa da rodada">
       <div class="cartao-cabecalho">
         <h3>Tempo por etapa</h3>
         <span class="fonte fonte-replay">Medido dos eventos registrados</span>
@@ -97,8 +107,8 @@
 
     <section class="cartao" aria-label="Feed de eventos do replay">
       <div class="cartao-cabecalho">
-        <h2>Feed da rodada</h2>
-        <span class="fonte fonte-replay">Replay: eventos/rodada-NNN.json</span>
+        <h2 id="feed-titulo">Feed da rodada</h2>
+        <span class="fonte fonte-replay" id="feed-fonte">Replay: eventos/rodada-NNN.json</span>
       </div>
       <ol class="feed" id="feed"></ol>
       <p class="vazio" id="feed-vazio">Nenhum evento ainda. Aperte reproduzir ou avance um evento.</p>
@@ -130,9 +140,10 @@
 </main>
 
 <footer class="rodape">
-  <p>Replay vem do arquivo de eventos da rodada. Tempo real vem da API pública do GitHub, com consulta a cada 15 segundos. Sem token, o GitHub limita as consultas por hora; se o limite bater, o painel mantém o último dado bom e avisa na tela.</p>
+  <p>Ao vivo vem do Firebase Realtime Database, evento por evento, e o selo AO VIVO só aparece conectado. Replay vem do arquivo de eventos da rodada. O cartão do GitHub consulta a API pública a cada 15 segundos; se o limite bater, o painel mantém o último dado bom e avisa na tela.</p>
 </footer>
 
 <script src="painel.js"></script>
+<script src="ao-vivo.js"></script>
 </body>
 </html>
