@@ -1,0 +1,13 @@
+{
+  "description": "Regras e testes do canal ao vivo do Piloto Orquestrador Nexus (etapa 1 do plano).",
+  "devDependencies": {
+    "firebase-tools": "^16.0.0"
+  },
+  "name": "piloto-firebase-regras",
+  "private": true,
+  "scripts": {
+    "test": "firebase emulators:exec --only database --project demo-piloto-nexus \"node --test regras.test.mjs\""
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
