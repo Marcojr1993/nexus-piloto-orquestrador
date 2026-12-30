@@ -1,58 +1,100 @@
-// Registra um evento da rodada com horario real automatico, para as
-// proximas rodadas nascerem com tempo por etapa mensuravel.
+// Registra um evento da rodada com horario real automatico e, com a
+// etapa 2 do painel ao vivo, publica o mesmo evento no Firebase:
+// estado do agente atualizado e evento append-only, na mesma chamada.
+// O arquivo JSON continua sendo a trilha oficial; o canal e o espelho.
+//
 // Uso:
 //   node scripts/registrar-evento.js --rodada 003 --agente executor \
-//     --etapa Execução --status sucesso --animacao digitar \
-//     --fala "Suíte verde." --entrega fiscal [--inicio 2026-12-30T19:15:00-03:00]
-// O fim e o instante da chamada. Com --inicio, grava tambem
-// duracaoSegundos medido. Sem --inicio, nenhum numero e inventado.
+//     --etapa Execução --tipo etapa.iniciada --estado trabalhando \
+//     --fazendo "Rodando a suíte." --pensando "Total confere centavo a centavo." \
+//     --emissor nexus [--entrega fiscal] [--link https://...] \
+//     [--inicio 2026-12-30T19:15:00-03:00] [--titulo-rodada "..."] \
+//     [--sem-firebase] [--manter-vivo 60]
+//
+// Compatibilidade: --status vira --estado e --fala vira --fazendo,
+// como nas rodadas 001 e 002. Sem --tipo, assume etapa.iniciada.
+// --sem-firebase grava so o arquivo, de forma explicita, para rodar
+// offline. Sem ele, faltando credencial o comando avisa e sai com
+// erro depois de gravar o arquivo: divergencia reportada, nao escondida.
+// --manter-vivo SEGUNDOS mantem o emissor vivo com heartbeat e
+// onDisconnect armados, para prova e demonstracao.
+//
+// Credencial fora do repositorio, em variavel de ambiente:
+// FIREBASE_SERVICE_ACCOUNT_JSON ou GOOGLE_APPLICATION_CREDENTIALS,
+// mais FIREBASE_API_KEY. Veja firebase/README.md, etapa 2.
 'use strict';
-const fs = require('fs');
-const path = require('path');
+const { Emissor, TransporteFirebase } = require('./emissor');
 
 const args = {};
-for (let i = 2; i < process.argv.length; i += 2) {
-  args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
+for (let i = 2; i < process.argv.length; i++) {
+  const nome = process.argv[i].replace(/^--/, '');
+  if (nome === 'sem-firebase') { args[nome] = true; continue; }
+  args[nome] = process.argv[++i];
 }
-for (const obrigatorio of ['rodada', 'agente', 'etapa', 'fala']) {
+for (const obrigatorio of ['rodada', 'agente', 'etapa']) {
   if (!args[obrigatorio]) {
     console.error('Falta --' + obrigatorio + '. Veja o uso no topo do arquivo.');
     process.exit(1);
   }
 }
-const arquivo = path.join(__dirname, '..', 'eventos', 'rodada-' + args.rodada + '.json');
-let rodada;
-if (fs.existsSync(arquivo)) {
-  rodada = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
-} else {
-  rodada = { rodada: args.rodada, titulo: args.titulo || 'Rodada ' + args.rodada,
-    tarefa: args.tarefa || 'não registrada',
-    data: new Date().toISOString().slice(0, 10),
-    resultado: { estado: 'Em andamento', cenarios: 'não registrado',
-      tempo: 'não registrado', ci: 'não registrado',
-      detalhe: 'não registrado', link: null },
-    agentes: [], eventos: [] };
+const fazendo = args.fazendo || args.fala;
+if (!fazendo) {
+  console.error('Falta --fazendo (ou --fala). Veja o uso no topo do arquivo.');
+  process.exit(1);
 }
-const agora = new Date();
-const evento = {
-  ordem: rodada.eventos.length + 1,
-  horario: agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', hour12: false }),
-  agente: args.agente,
-  etapa: args.etapa,
-  status: args.status || 'trabalhando',
-  animacao: args.animacao || 'digitar',
-  destino: args.destino || 'estacao',
-  fala: args.fala,
-  entrega: args.entrega || null,
-  fim: agora.toISOString()
-};
-if (args.inicio) {
-  evento.inicio = new Date(args.inicio).toISOString();
-  evento.duracaoSegundos = Math.max(0, Math.round((agora - Date.parse(evento.inicio)) / 1000));
-}
-if (args.link) evento.link = args.link;
-rodada.eventos.push(evento);
-fs.writeFileSync(arquivo, JSON.stringify(rodada, null, 2) + '\n');
-console.log('Evento ' + evento.ordem + ' registrado em ' + arquivo +
-  ' às ' + evento.horario +
-  (evento.duracaoSegundos != null ? ', duração medida de ' + evento.duracaoSegundos + 's.' : ', sem duração inventada.'));
+
+(async () => {
+  let transporte = null;
+  if (!args['sem-firebase']) {
+    transporte = await new TransporteFirebase().conectar();
+  }
+  const emissor = new Emissor({
+    transporte,
+    tituloRodada: args['titulo-rodada'],
+    tarefa: args.tarefa,
+  });
+  const resultado = await emissor.emitir({
+    rodadaId: args.rodada,
+    tipo: args.tipo || 'etapa.iniciada',
+    agente: args.agente,
+    etapa: args.etapa,
+    estado: args.estado || args.status || 'trabalhando',
+    fazendo,
+    pensando: args.pensando,
+    entregaPara: args.entrega,
+    link: args.link,
+    emissor: args.emissor || 'nexus',
+    animacao: args.animacao,
+    destino: args.destino,
+    inicio: args.inicio,
+  });
+  const { evento, registro, publicado, erroPublicacao } = resultado;
+  console.log('Evento ' + evento.seq + ' registrado no arquivo da rodada ' +
+    evento.rodadaId + ' às ' + registro.horario +
+    (registro.duracaoSegundos != null
+      ? ', duração medida de ' + registro.duracaoSegundos + 's.'
+      : ', sem duração inventada.'));
+  if (args['sem-firebase']) {
+    console.log('Publicação desligada com --sem-firebase: só o arquivo foi gravado.');
+  } else if (publicado) {
+    console.log('Publicado no canal ao vivo: estado de ' + evento.agente +
+      ' atualizado e evento ev-' + String(evento.seq).padStart(4, '0') + ' na trilha.');
+  } else {
+    console.error('Arquivo gravado, mas a publicação no canal falhou: ' +
+      (erroPublicacao && erroPublicacao.message) +
+      ' A trilha oficial está no arquivo; o canal ficou para trás e isso precisa ser reconciliado.');
+    await emissor.fechar();
+    process.exit(2);
+  }
+  const manterVivo = Number(args['manter-vivo'] || 0);
+  if (manterVivo > 0 && transporte) {
+    emissor.iniciarHeartbeat();
+    console.log('Emissor vivo por ' + manterVivo + 's com heartbeat a cada 15s. ' +
+      'Matar o processo agora marca o agente como desconectado no banco.');
+    await new Promise((r) => setTimeout(r, manterVivo * 1000));
+  }
+  await emissor.fechar();
+})().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});
