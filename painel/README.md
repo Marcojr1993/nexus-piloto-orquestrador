@@ -1,10 +1,10 @@
 # Painel da sala de controle
 
 Painel standalone do Piloto Orquestrador Nexus: uma base espacial em
-pixel art com a party de agentes trabalhando, replay das rodadas e o
-estado do GitHub ao vivo do lado. HTML, CSS e JavaScript puros, sem
-framework, sem CDN e sem dependência externa. Tudo desenhado em
-código, nenhum sprite copiado de jogo algum.
+pixel art com a party de agentes trabalhando, aba Ao vivo evento por
+evento, replay das rodadas e o estado do GitHub do lado. HTML, CSS e
+JavaScript puros, sem framework, sem CDN e sem dependência externa.
+Tudo desenhado em código, nenhum sprite copiado de jogo algum.
 
 ## Como rodar no desktop, em um comando
 
@@ -46,10 +46,24 @@ vez só por quem tem acesso ao repositório:
 Depois disso, cada merge na `main` atualiza o painel publicado
 sozinho, incluindo os arquivos novos em `eventos/`.
 
-## O que é replay e o que é tempo real
+## O que é ao vivo, o que é replay e o que é tempo real
 
-São duas fontes diferentes, e a tela rotula cada uma:
+São fontes diferentes, e a tela rotula cada uma:
 
+- **Ao vivo** é a aba que abre por padrão. Ela lê a fotografia atual
+  em `piloto/estado` do Firebase Realtime Database, desenha os
+  bonecos no estado certo e assina as mudanças de estado e de
+  `piloto/eventos/<rodada>`. Transporte: REST com Server-Sent Events
+  via `EventSource` nativo, escolhido por simplicidade, sem SDK via
+  CDN e sem dependência nova na página estática. O selo AO VIVO só
+  aparece conectado; o indicador mostra conectando, conectado,
+  reconectando ou desconectado, com o horário do último evento.
+  Evento repetido é descartado por `seq`, buraco de sequência mostra
+  aviso e relê o estado em vez de animar por cima da falta, e agente
+  trabalhando sem heartbeat há mais de 45 segundos vira desconectado
+  com "sem sinal desde HH:MM:SS". Sem rodada, a sala fica em repouso
+  honesta. A configuração web no código é pública por desenho; quem
+  escreve é só o emissor com a claim, pelas regras do banco.
 - **Replay** vem do arquivo de eventos da rodada,
   `eventos/rodada-NNN.json`. É a história gravada do que aconteceu:
   quem fez o quê, em que ordem, com qual fala e qual resultado. Serve
@@ -77,10 +91,16 @@ Passe o mouse, toque ou navegue pelo teclado até um agente na lista
 Party da esteira para ver o cartão dele: o que está fazendo agora, o
 que está pensando, a última entrega e o estado em texto. Clique ou
 toque fixa o cartão e destaca o boneco; Esc ou clique fora fecha. O
-conteúdo acompanha o evento atual do replay, porque nasce do arquivo
-de eventos, não de texto inventado na hora. A animação é a
-representação do replay registrado; tempo real de verdade é só o
-cartão do GitHub ao vivo.
+conteúdo acompanha o evento atual, no replay vindo do arquivo e no
+ao vivo vindo do evento real do canal, nunca de texto inventado na
+hora. No ao vivo, o cartão mostra fazendo, pensando e última entrega
+do estado publicado pelo emissor.
+
+O espaço Muse Sala de Controle continua sendo espelho de rodada,
+atualizado pelas ações do Nexus durante a execução. O ao vivo de
+verdade mora neste painel standalone, assinando o Firebase. Não há
+sincronização automática entre o espaço e o canal, e a tela não finge
+que há.
 
 ## Como a esteira grava as próximas rodadas
 
@@ -182,6 +202,10 @@ Exemplo curto, um evento só:
   respeitando `prefers-reduced-motion`.
 - `painel/painel.js`: cena em canvas, personagens, replay e consulta
   ao GitHub. A cópia embutida de reserva fica no fim do arquivo.
+- `painel/ao-vivo.js`: aba Ao vivo, assinatura SSE do Firebase,
+  indicador de conexão, descarte por `seq`, lacuna e sem sinal.
+- `firebase/painel-ao-vivo.test.mjs`: prova da aba contra o emulador,
+  incluindo abrir no meio da rodada e derrubar a conexão de verdade.
 - `eventos/rodada-NNN.json`: replay de cada rodada, fora da pasta do
   painel, gravado pela esteira.
 - `scripts/servir-painel.js`: servidor local sem dependência.

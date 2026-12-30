@@ -254,3 +254,30 @@ h1 { margin: 0; font-size: clamp(26px, 4vw, 42px); line-height: 1.08; }
 .tempos-lista li.medido .duracao { color: #8ef0b6; }
 .tempos-lista .fonte-medida { display: block; color: var(--muted); font-size: 12px; }
 .resultado a { margin-right: 16px; font-weight: 700; }
+
+/* Abas Ao vivo e Replay, selo e indicador de conexão (etapa 3). */
+.abas { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.abas button[aria-selected="true"] { background: #14532d; border-color: var(--verde); font-weight: 800; }
+.selo-ao-vivo {
+  background: #b91c1c; color: #fff; font-weight: 900; letter-spacing: .12em;
+  font-size: 12px; border-radius: 6px; padding: 5px 10px;
+  animation: pulsar 1.1s ease-in-out infinite alternate;
+}
+.barra-ao-vivo {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  background: rgba(10,16,48,.65); border: 1px solid var(--borda);
+  border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; font-size: 14px;
+}
+.conexao-estado { font-weight: 800; }
+.conexao-conectado { color: #8ef0b6; }
+.conexao-conectando, .conexao-reconectando { color: #ffe08a; }
+.conexao-desconectado { color: #ffb3b3; }
+#conexao-ultimo { color: var(--muted); }
+.aviso-ao-vivo { color: #ffe08a; flex-basis: 100%; line-height: 1.45; }
+.status-pensando { color: #d6bcfa; border-color: #b388ff; }
+.status-entregando { color: #ffd8a8; border-color: #ff9f43; }
+.status-esperando-aprovacao { color: #ffe08a; border-color: var(--dourado); }
+.status-falha { color: #ffb3b3; border-color: var(--vermelho); }
+.status-desconectado { color: #c3c9e8; border-color: #8a93b8; }
+@media (prefers-reduced-motion: reduce) { .selo-ao-vivo { animation: none; } }
+[hidden] { display: none !important; }
