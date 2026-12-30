@@ -30,7 +30,9 @@
     </div>
 
     <div class="cena-moldura">
-      <canvas id="cena" width="960" height="540" aria-label="Base espacial em pixel art com os oito personagens da esteira nas suas estações"></canvas>
+      <canvas id="cena" width="960" height="540" tabindex="0" aria-label="Base espacial em pixel art com os oito personagens da esteira nas suas estações. Passe o mouse, toque ou use a lista Party da esteira para ver o que cada agente está fazendo e pensando."></canvas>
+      <div class="cartao-agente" id="cartao-agente" hidden role="status"></div>
+      <p class="dica-cena">Passe o mouse ou toque num boneco para ver o que ele está fazendo e pensando. Clique fixa o cartão.</p>
       <div class="alerta-marco" id="alerta-marco" hidden>Aprovação do Marco pendente no portão dourado</div>
     </div>
 
@@ -69,11 +71,21 @@
 
     <ol class="linha-tempo" id="linha-tempo" aria-label="Linha do tempo das etapas"></ol>
 
+    <div class="tempos" aria-label="Tempo por etapa da rodada">
+      <div class="cartao-cabecalho">
+        <h3>Tempo por etapa</h3>
+        <span class="fonte fonte-replay">Medido dos eventos registrados</span>
+      </div>
+      <p class="tempos-nota">Duração só nasce de horário registrado no evento. Etapa sem horário aparece como não registrado, nunca estimado.</p>
+      <ul class="tempos-lista" id="tempos-etapa"></ul>
+    </div>
+
     <div class="resultado" id="cartao-resultado" hidden>
       <h3 id="resultado-titulo">Resultado da rodada</h3>
       <p id="resultado-detalhe"></p>
       <ul id="resultado-lista"></ul>
       <a id="resultado-link" href="#" target="_blank" rel="noopener">Abrir no GitHub</a>
+      <a id="resultado-relatorio" href="#" target="_blank" rel="noopener">Relatório de evidência da rodada</a>
     </div>
   </section>
 
@@ -97,10 +109,11 @@
         <h2>GitHub ao vivo</h2>
         <span class="fonte fonte-vivo">Tempo real: API pública do GitHub</span>
       </div>
-      <p class="github-repo">Repositório Marcojr1993/nexus-piloto-orquestrador, consulta a cada 15 segundos, sem token.</p>
+      <p class="github-repo">Repositório Marcojr1993/nexus-piloto-orquestrador, consulta a cada 15 segundos, sem token, com cache ETag.</p>
       <div class="github-acoes">
         <button id="btn-github" type="button">Atualizar agora</button>
         <span id="github-hora">Ainda não consultado</span>
+        <span id="github-proxima" aria-live="off"></span>
       </div>
       <p class="github-erro" id="github-erro" hidden></p>
 

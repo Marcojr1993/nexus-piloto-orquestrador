@@ -199,3 +199,58 @@ h1 { margin: 0; font-size: clamp(26px, 4vw, 42px); line-height: 1.08; }
   .alerta-marco { animation: none; }
   #barra-progresso { transition: none; }
 }
+
+/* Cartão do agente no hover, toque, clique ou foco. */
+#cena { cursor: pointer; touch-action: manipulation; }
+#cena:focus-visible { outline: 3px solid var(--dourado); outline-offset: -3px; }
+.dica-cena {
+  margin: 0; line-height: 1.35; text-align: center;
+  background: rgba(7,11,29,.92); color: var(--muted); font-size: 13px;
+  border-top: 1px solid var(--borda); padding: 7px 12px;
+}
+.cartao-agente {
+  position: absolute; z-index: 5; width: min(300px, calc(100% - 24px));
+  line-height: 1.45; background: rgba(10,16,48,.97); color: var(--texto);
+  border: 2px solid var(--dourado); border-radius: 12px; padding: 12px 14px;
+  box-shadow: 0 16px 36px rgba(0,0,0,.55); pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px));
+  transition: left .12s linear, top .12s linear, opacity .15s ease;
+}
+.cartao-agente.abaixo { transform: translate(-50%, 16px); }
+.cartao-agente h3 { margin: 0 0 2px; font-size: 17px; color: var(--texto); }
+.cartao-agente .classe-estado { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+.cartao-agente dl { margin: 0; display: grid; gap: 7px; }
+.cartao-agente dt { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--dourado); }
+.cartao-agente dd { margin: 1px 0 0; font-size: 14px; }
+.cartao-agente .fixado { margin: 9px 0 0; font-size: 12px; color: var(--muted); }
+.party li { display: block; padding: 0; overflow: hidden; }
+.party button {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 9px; align-items: center;
+  width: 100%; text-align: left; background: transparent; border: 0; border-radius: 10px;
+  padding: 8px 11px;
+}
+.party li.selecionado { border-color: var(--ciano); box-shadow: 0 0 0 1px var(--ciano); }
+#github-proxima { color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) {
+  .dica-cena { display: none; }
+  .cartao-agente { width: min(280px, calc(100% - 16px)); }
+  .party button { grid-template-columns: 16px 1fr; }
+  .party .status { grid-column: 2; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartao-agente { transition: none; }
+}
+
+.party .status { font-size: 10px; padding: 3px 7px; }
+
+.tempos { margin-top: 16px; border-top: 1px solid var(--borda); padding-top: 12px; }
+.tempos h3 { margin: 0; font-size: 16px; color: var(--dourado); }
+.tempos-nota { color: var(--muted); margin: 0 0 10px; line-height: 1.45; font-size: 14px; }
+.tempos-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.tempos-lista li { background: rgba(10,16,48,.65); border: 1px solid var(--borda); border-radius: 10px; padding: 8px 11px; line-height: 1.4; }
+.tempos-lista .etapa { font-weight: 800; display: block; }
+.tempos-lista .duracao { font-weight: 800; color: var(--muted); }
+.tempos-lista li.medido { border-color: #1f7a45; }
+.tempos-lista li.medido .duracao { color: #8ef0b6; }
+.tempos-lista .fonte-medida { display: block; color: var(--muted); font-size: 12px; }
+.resultado a { margin-right: 16px; font-weight: 700; }

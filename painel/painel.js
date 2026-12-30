@@ -35,7 +35,11 @@ for (const def of DEFINICOES) {
     modo: def.id === 'diagnostico' ? 'dormir' : 'idle',
     status: 'aguardando',
     direcao: 1, fase: Math.random() * Math.PI * 2,
-    pacote: false, pulso: 0, ativo: false
+    pacote: false, pulso: 0, ativo: false,
+    velocidade: 0, fasePasso: Math.random() * Math.PI * 2,
+    fazendo: 'Aguardando o início da rodada na própria estação.',
+    pensando: 'Esperando a vez na esteira.',
+    ultimaEntrega: 'Nenhuma entrega registrada nesta rodada ainda.'
   };
 }
 
@@ -65,6 +69,10 @@ function montarParty() {
   for (const def of DEFINICOES) {
     const li = document.createElement('li');
     li.id = 'party-' + def.id;
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.id = 'party-botao-' + def.id;
+    botao.setAttribute('aria-label', 'Ver o que ' + def.nome + ' está fazendo e pensando');
     const cor = document.createElement('span');
     cor.className = 'cor'; cor.style.background = def.cor;
     const meio = document.createElement('span');
@@ -77,8 +85,14 @@ function montarParty() {
     status.className = 'status status-aguardando';
     status.id = 'status-' + def.id;
     status.textContent = 'aguardando';
-    li.append(cor, meio, status);
+    botao.append(cor, meio, status);
+    li.appendChild(botao);
     lista.appendChild(li);
+    botao.addEventListener('mouseenter', () => mostrarCartao(def.id, false));
+    botao.addEventListener('focus', () => mostrarCartao(def.id, false));
+    botao.addEventListener('mouseleave', () => esconderCartaoSeNaoFixado());
+    botao.addEventListener('blur', () => esconderCartaoSeNaoFixado());
+    botao.addEventListener('click', () => mostrarCartao(def.id, true));
   }
 }
 
@@ -107,6 +121,58 @@ function atualizarMetricas(metricas) {
   if (metricas.tempo) el('m-tempo').textContent = metricas.tempo;
   if (metricas.ci) el('m-ci').textContent = metricas.ci;
   if (metricas.estado) el('m-estado').textContent = metricas.estado;
+}
+
+/* Tempo por etapa, mesma regra de scripts/medir-etapas.js:
+   duracao so de horario registrado, resto e nao registrado. */
+function minutosDoDia(horario) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(horario || '').trim());
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+function formatarDuracao(segundos) {
+  if (segundos == null) return 'não registrado';
+  if (segundos < 60) return segundos + 's';
+  const min = Math.floor(segundos / 60), seg = segundos % 60;
+  return seg ? min + 'min ' + seg + 's' : min + 'min';
+}
+function montarTempos() {
+  const lista = el('tempos-etapa');
+  lista.textContent = '';
+  const eventos = rodadaAtual.eventos;
+  eventos.forEach((ev, i) => {
+    let segundos = null, fonte = 'sem horário registrado no evento';
+    if (ev.inicio && ev.fim) {
+      const d = (Date.parse(ev.fim) - Date.parse(ev.inicio)) / 1000;
+      if (Number.isFinite(d) && d >= 0) { segundos = Math.round(d); fonte = 'início e fim registrados'; }
+    } else if (typeof ev.duracaoSegundos === 'number') {
+      segundos = ev.duracaoSegundos; fonte = 'duração registrada no evento';
+    } else {
+      const atual = minutosDoDia(ev.horario);
+      let j = i - 1;
+      while (j >= 0 && minutosDoDia(eventos[j].horario) == null) j--;
+      const anterior = j >= 0 ? minutosDoDia(eventos[j].horario) : null;
+      if (atual != null && anterior != null && atual >= anterior) {
+        segundos = (atual - anterior) * 60;
+        fonte = 'segmento desde ' + eventos[j].etapa + ' (' + eventos[j].horario + ')' +
+          (j < i - 1 ? ', incluindo etapas intermediárias sem horário' : '');
+      } else if (atual != null) {
+        fonte = 'horário registrado, sem anterior com horário';
+      }
+    }
+    const li = document.createElement('li');
+    if (segundos != null) li.className = 'medido';
+    const etapa = document.createElement('span');
+    etapa.className = 'etapa';
+    etapa.textContent = ev.etapa + ' · ' + (agentes[ev.agente] ? agentes[ev.agente].nome : ev.agente);
+    const duracao = document.createElement('span');
+    duracao.className = 'duracao';
+    duracao.textContent = formatarDuracao(segundos);
+    const fonteEl = document.createElement('span');
+    fonteEl.className = 'fonte-medida';
+    fonteEl.textContent = fonte;
+    li.append(etapa, duracao, fonteEl);
+    lista.appendChild(li);
+  });
 }
 
 function montarLinhaTempo() {
@@ -167,6 +233,175 @@ function adicionarAoFeed(ev) {
   feed.scrollTop = feed.scrollHeight;
 }
 
+/* ---------- O que cada agente faz e pensa, pelo evento real ---------- */
+const PENSAMENTOS = {
+  pensar: 'Analisando antes de agir: regra de negócio em dúvida vira pergunta, nunca invenção.',
+  digitar: 'Trabalhando na estação e conferindo o conteúdo, não só se a tela carregou.',
+  apontar: 'Conferindo item a item: esse teste passaria mesmo se estivesse quebrado?',
+  carregar: 'Levando o pacote para o próximo da esteira, com a entrega registrada.',
+  comemorar: 'Etapa concluída com evidência. Hora de entregar para o próximo.',
+  dormir: 'Em prontidão: sem defeito para classificar, só acordo se algo quebrar.',
+  acenar: 'Aguardando a decisão humana no portão. Sem aprovação, não tem merge.',
+  idle: 'Esperando a vez na esteira.'
+};
+let cartaoAgenteId = null;
+let cartaoFixado = false;
+
+function atualizarPensamento(id, fazendo, pensando) {
+  const a = agentes[id];
+  if (!a) return;
+  if (fazendo) a.fazendo = fazendo;
+  if (pensando) a.pensando = pensando;
+  if (cartaoAgenteId === id) preencherCartao(id);
+}
+function estadoTexto(a) {
+  if (a.ativo && eventoAtual) return 'trabalhando agora neste evento do replay';
+  return {
+    aguardando: 'em espera', trabalhando: 'trabalhando',
+    sucesso: 'concluído', aprovado: 'concluído', atencao: 'esperando aprovação'
+  }[a.status] || a.status;
+}
+function preencherCartao(id) {
+  const a = agentes[id];
+  const cartao = el('cartao-agente');
+  cartao.textContent = '';
+  const titulo = document.createElement('h3');
+  titulo.textContent = a.nome;
+  const sub = document.createElement('p');
+  sub.className = 'classe-estado';
+  sub.textContent = a.classe + ' · Estado: ' + estadoTexto(a);
+  const dl = document.createElement('dl');
+  for (const [rotulo, texto] of [
+    ['Fazendo agora', a.fazendo],
+    ['Pensando', a.pensando],
+    ['Última entrega', a.ultimaEntrega]
+  ]) {
+    const div = document.createElement('div');
+    const dt = document.createElement('dt'); dt.textContent = rotulo;
+    const dd = document.createElement('dd'); dd.textContent = texto;
+    div.append(dt, dd); dl.appendChild(div);
+  }
+  cartao.append(titulo, sub, dl);
+  if (cartaoFixado) {
+    const nota = document.createElement('p');
+    nota.className = 'fixado';
+    nota.textContent = 'Cartão fixado. Clique em outro boneco ou aperte Esc para fechar.';
+    cartao.appendChild(nota);
+  }
+  cartao.style.borderColor = a.cor;
+  posicionarCartao();
+}
+function posicionarCartao() {
+  if (!cartaoAgenteId) return;
+  const a = agentes[cartaoAgenteId];
+  const moldura = canvas.parentElement.getBoundingClientRect();
+  const caixa = canvas.getBoundingClientRect();
+  const escalaX = caixa.width / 960, escalaY = caixa.height / 540;
+  const x = (caixa.left - moldura.left) + a.x * escalaX;
+  const abaixo = a.y < 350;
+  const y = (caixa.top - moldura.top) + (abaixo ? a.y + 48 : a.y - 58) * escalaY;
+  const cartao = el('cartao-agente');
+  const meia = Math.min(150, moldura.width / 2 - 8);
+  cartao.style.left = Math.max(meia + 8, Math.min(moldura.width - meia - 8, x)) + 'px';
+  cartao.classList.toggle('abaixo', abaixo);
+  const altura = cartao.offsetHeight || 240;
+  const topo = abaixo
+    ? Math.min(y, moldura.height - altura - 24)
+    : Math.max(y, altura + 22);
+  cartao.style.top = topo + 'px';
+}
+function mostrarCartao(id, fixar) {
+  cartaoAgenteId = id;
+  cartaoFixado = Boolean(fixar);
+  el('cartao-agente').hidden = false;
+  for (const def of DEFINICOES) {
+    el('party-' + def.id).classList.toggle('selecionado', def.id === id);
+  }
+  preencherCartao(id);
+}
+function esconderCartao() {
+  cartaoAgenteId = null; cartaoFixado = false;
+  el('cartao-agente').hidden = true;
+  for (const def of DEFINICOES) el('party-' + def.id).classList.remove('selecionado');
+}
+function esconderCartaoSeNaoFixado() {
+  if (!cartaoFixado) esconderCartao();
+}
+function agenteNaPosicao(evento) {
+  const caixa = canvas.getBoundingClientRect();
+  const x = (evento.clientX - caixa.left) * 960 / caixa.width;
+  const y = (evento.clientY - caixa.top) * 540 / caixa.height;
+  let melhor = null, menor = 58;
+  for (const def of DEFINICOES) {
+    const a = agentes[def.id];
+    const d = Math.hypot(a.x - x, (a.y - 12) - y);
+    if (d < menor) { menor = d; melhor = def.id; }
+  }
+  return melhor;
+}
+canvas.addEventListener('pointermove', (evento) => {
+  if (evento.pointerType === 'touch') return;
+  const id = agenteNaPosicao(evento);
+  canvas.style.cursor = id ? 'pointer' : 'default';
+  if (id && !cartaoFixado) mostrarCartao(id, false);
+  else if (!id) esconderCartaoSeNaoFixado();
+});
+canvas.addEventListener('pointerleave', esconderCartaoSeNaoFixado);
+canvas.addEventListener('click', (evento) => {
+  const id = agenteNaPosicao(evento);
+  if (id) {
+    mostrarCartao(id, true);
+    gerarEfeito('clique', agentes[id].x, agentes[id].y - 18, agentes[id].cor);
+  } else {
+    esconderCartao();
+  }
+});
+document.addEventListener('keydown', (evento) => {
+  if (evento.key === 'Escape') esconderCartao();
+});
+window.addEventListener('resize', posicionarCartao);
+
+/* Efeitos ligados a estado ou evento: clique, entrega e celebração. */
+const efeitos = [];
+function gerarEfeito(tipo, x, y, cor, destino) {
+  if (movimentoReduzido) return;
+  efeitos.push({ tipo, x, y, cor, destino, idade: 0,
+    duracao: tipo === 'pacote' ? 0.85 : tipo === 'confete' ? 1.15 : 0.55,
+    sementes: Array.from({ length: tipo === 'confete' ? 22 : 10 }, (_, i) => i * 2.399) });
+  if (efeitos.length > 14) efeitos.shift();
+}
+function desenharEfeitos(dt) {
+  for (let i = efeitos.length - 1; i >= 0; i--) {
+    const e = efeitos[i];
+    e.idade += dt;
+    const f = e.idade / e.duracao;
+    if (f >= 1) { efeitos.splice(i, 1); continue; }
+    if (e.tipo === 'clique') {
+      ctx.strokeStyle = e.cor; ctx.lineWidth = 3;
+      ctx.globalAlpha = 1 - f;
+      ctx.beginPath(); ctx.arc(e.x, e.y, 10 + f * 34, 0, Math.PI * 2); ctx.stroke();
+      for (const s of e.sementes) {
+        ret(e.x + Math.cos(s) * (14 + f * 38) - 2, e.y + Math.sin(s) * (14 + f * 38) - 2, 4, 4, e.cor);
+      }
+      ctx.globalAlpha = 1;
+    } else if (e.tipo === 'pacote' && e.destino) {
+      const x = e.x + (e.destino[0] - e.x) * f;
+      const y = e.y + (e.destino[1] - e.y) * f - Math.sin(f * Math.PI) * 64;
+      ctx.globalAlpha = 0.5; ret(x - 16, y - 13, 32, 26, '#ffe08a'); ctx.globalAlpha = 1;
+      ret(x - 11, y - 9, 22, 18, '#f2c14e');
+      ret(x - 11, y - 2, 22, 4, '#fff3c4'); ret(x - 2, y - 9, 4, 18, '#fff3c4');
+    } else if (e.tipo === 'confete') {
+      for (const s of e.sementes) {
+        const x = e.x + Math.cos(s) * (18 + f * 72);
+        const y = e.y - Math.sin(f * Math.PI) * 58 + f * f * 66 + Math.sin(s * 3) * 8;
+        ctx.globalAlpha = 1 - f;
+        ret(x, y, 5, 8, ['#f2c14e', '#3ddc84', '#4dd8ff', '#ff6b81'][Math.floor(s) % 4]);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
 /* ---------- Carregar rodada: JSON primeiro, reserva depois ---------- */
 async function carregarRodada(numero) {
   pararReplay();
@@ -199,10 +434,15 @@ function reiniciar() {
     a.x = def.casa[0]; a.y = def.casa[1];
     a.alvoX = a.x; a.alvoY = a.y;
     a.modo = def.id === 'diagnostico' ? 'dormir' : 'idle';
-    a.pacote = false; a.ativo = false;
+    a.pacote = false; a.ativo = false; a.velocidade = 0;
+    a.fazendo = 'Aguardando o início da rodada na própria estação.';
+    a.pensando = PENSAMENTOS[def.id === 'diagnostico' ? 'dormir' : 'idle'];
+    a.ultimaEntrega = 'Nenhuma entrega registrada nesta rodada ainda.';
     definirStatus(def.id, 'aguardando');
     el('party-' + def.id).classList.remove('ativo');
   }
+  esconderCartao();
+  efeitos.length = 0;
   el('feed').textContent = '';
   el('feed-vazio').hidden = false;
   el('cartao-resultado').hidden = true;
@@ -215,6 +455,7 @@ function reiniciar() {
     'Base pronta para a rodada ' + rodadaAtual.rodada + ': ' + rodadaAtual.tarefa +
     '. Aperte reproduzir para ver a party trabalhando.', '');
   montarLinhaTempo();
+  montarTempos();
   atualizarLinhaTempo();
 }
 
@@ -243,6 +484,9 @@ function iniciarEvento(novoIndice) {
     el('party-' + def.id).classList.toggle('ativo', def.id === ev.agente);
   }
   definirStatus(ev.agente, ev.status || 'trabalhando');
+  atualizarPensamento(ev.agente,
+    ev.etapa + ': ' + ev.fala,
+    PENSAMENTOS[ev.animacao] || PENSAMENTOS.digitar);
   falar(agente, ev.fala, ev.horario + ' · ' + ev.etapa);
   adicionarAoFeed(ev);
   atualizarMetricas(ev.metricas);
@@ -273,6 +517,7 @@ function avancarEvento(dtMs) {
     eventoAtual.fase = 1;
     agente.modo = ev.animacao || 'digitar';
     if (ev.animacao === 'carregar') agente.modo = 'andar';
+    gerarEfeito('clique', agente.console[0], agente.console[1], agente.cor);
   }
   if (eventoAtual.fase === 1 && fracao >= 0.64 && ev.entrega &&
       ev.entrega !== ev.agente && agentes[ev.entrega]) {
@@ -282,6 +527,12 @@ function avancarEvento(dtMs) {
     agente.modo = 'andar';
     agente.alvoX = receptor.casa[0] - 52;
     agente.alvoY = receptor.casa[1] + 6;
+    atualizarPensamento(ev.agente,
+      'Levando a entrega de ' + ev.etapa + ' para ' + receptor.nome + '.',
+      PENSAMENTOS.carregar);
+    atualizarPensamento(ev.entrega,
+      'Aguardando a entrega de ' + ev.etapa + ' vinda de ' + agente.nome + '.',
+      'Conferindo o que chega antes de assumir a próxima etapa.');
     if (movimentoReduzido) { agente.x = agente.alvoX; agente.y = agente.alvoY; }
   }
   if (fracao >= 1) finalizarEvento();
@@ -293,7 +544,25 @@ function finalizarEvento() {
   const agente = agentes[ev.agente];
   eventoAtual = null;
   agente.pacote = false;
-  if (ev.entrega && agentes[ev.entrega]) agentes[ev.entrega].pulso = 1;
+  if (ev.entrega && agentes[ev.entrega]) {
+    const receptor = agentes[ev.entrega];
+    receptor.pulso = 1;
+    agente.ultimaEntrega = ev.etapa + ' entregue para ' + receptor.nome +
+      ' (' + ev.horario + ').';
+    atualizarPensamento(ev.agente,
+      'Entrega de ' + ev.etapa + ' concluída para ' + receptor.nome + '. Voltando para a estação.',
+      PENSAMENTOS.comemorar);
+    gerarEfeito('pacote', agente.x, agente.y - 34, agente.cor,
+      [receptor.x, receptor.y - 34]);
+    if (cartaoAgenteId === ev.agente) preencherCartao(ev.agente);
+  } else {
+    agente.ultimaEntrega = ev.etapa + ' concluída (' + ev.horario + '), sem entrega para outro agente.';
+    atualizarPensamento(ev.agente,
+      ev.etapa + ' concluída. ' + ev.fala, PENSAMENTOS.comemorar);
+  }
+  if (ev.status === 'sucesso' || ev.status === 'aprovado') {
+    gerarEfeito('confete', agente.x, agente.y - 52, agente.cor);
+  }
   // Volta para a própria estação, menos quem fica de prontidão ou no portão.
   if (ev.animacao === 'dormir') {
     agente.modo = 'dormir';
@@ -337,6 +606,8 @@ function encerrarRodada() {
     li.textContent = texto;
     lista.appendChild(li);
   }
+  const relatorio = el('resultado-relatorio');
+  relatorio.href = '../relatorios/rodada-' + rodadaAtual.rodada + '.md';
   const link = el('resultado-link');
   if (r.link && r.link.startsWith('https://github.com/')) {
     link.href = r.link; link.hidden = false;
@@ -361,6 +632,18 @@ function encerrarRodada() {
     else if (def.id === 'marco' && pendente) definirStatus(def.id, 'atencao');
     else definirStatus(def.id, pendente ? 'sucesso' : 'aprovado');
   }
+  for (const def of DEFINICOES) {
+    const a = agentes[def.id];
+    if (pendente && def.id === 'marco') {
+      atualizarPensamento(def.id, 'Revisando o pacote no portão de aprovação.',
+        PENSAMENTOS.acenar);
+    } else if (def.id !== 'diagnostico') {
+      atualizarPensamento(def.id,
+        pendente ? 'Etapa entregue, aguardando a decisão do Marco.' : 'Rodada concluída e aprovada.',
+        pendente ? 'Trabalho feito e provado. A palavra final é do Marco.' : PENSAMENTOS.comemorar);
+    }
+  }
+  if (!pendente) gerarEfeito('confete', agentes.nexus.x, agentes.nexus.y - 60, '#f2c14e');
   atualizarLinhaTempo();
   cartao.scrollIntoView({ block: 'nearest', behavior: movimentoReduzido ? 'auto' : 'smooth' });
 }
@@ -473,6 +756,11 @@ function desenharConsole(def, t) {
   ret(x + 14, y + h + 16, 10, 16, '#1a2450');          // pés
   ret(x + w - 24, y + h + 16, 10, 16, '#1a2450');
   const sx = x + 10, sy = y + 10, sw = w - 20, sh = h - 20;
+  if (a.ativo && a.modo === 'digitar' && !movimentoReduzido) {
+    ctx.globalAlpha = 0.16 + 0.12 * Math.abs(Math.sin(t * 9));
+    ret(x - 4, y - 4, w + 8, h + 8, def.cor);
+    ctx.globalAlpha = 1;
+  }
   ctx.save();
   ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
   ret(sx, sy, sw, sh, '#071022');
@@ -586,7 +874,7 @@ function desenharPersonagem(a, t) {
     pulo = Math.abs(Math.sin(tt * 7 + a.fase)) * 14;
   }
   const respira = movimentoReduzido ? 0 : Math.sin(tt * 2.2 + a.fase) * 1.6;
-  const balanco = andando && !movimentoReduzido ? Math.abs(Math.sin(tt * 11 + a.fase)) * 3 : 0;
+  const balanco = andando && !movimentoReduzido ? Math.abs(Math.sin(a.fasePasso)) * 3 : 0;
   const x = a.x;
   const baseY = a.y - pulo - balanco;
   const dormindo = a.modo === 'dormir';
@@ -608,6 +896,12 @@ function desenharPersonagem(a, t) {
     ctx.lineTo(x + 44, baseY + 32); ctx.lineTo(x - 44, baseY + 32);
     ctx.closePath(); ctx.fill();
   }
+  if (cartaoAgenteId === a.id) {
+    ctx.strokeStyle = '#4dd8ff'; ctx.lineWidth = 3;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath(); ctx.ellipse(x, a.y + 30, 43, 13, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
   if (a.pulso > 0) {
     ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3;
     ctx.globalAlpha = a.pulso;
@@ -617,7 +911,7 @@ function desenharPersonagem(a, t) {
     ctx.globalAlpha = 1;
   }
 
-  const passo = andando && !movimentoReduzido ? Math.sin(tt * 11 + a.fase) : 0;
+  const passo = andando && !movimentoReduzido ? Math.sin(a.fasePasso) : 0;
   const cabecaY = baseY - 44 + respira + (dormindo ? 7 : 0);
 
   // Pernas e botas, alternando no ciclo de caminhada.
@@ -692,7 +986,18 @@ function desenharPersonagem(a, t) {
   ret(x - 4, cabecaY + 21, 8, 2, a.modo === 'comemorar' ? '#7a2d12' : '#9c6644');
   desenharAcessorio(a, x, cabecaY, tt);
 
-  // Balões de estado.
+  // Balões de estado ligados ao modo atual do agente ativo.
+  if (a.ativo && ['digitar', 'apontar', 'carregar'].includes(a.modo)) {
+    const flutua = movimentoReduzido ? 0 : Math.sin(tt * 3.4 + a.fase) * 3;
+    const bx = x + 34, by = cabecaY - 18 + flutua;
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.beginPath(); ctx.ellipse(bx, by, 21, 15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 18, cabecaY - 2 + flutua, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 12, cabecaY + 4 + flutua, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#20304d'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+    const simbolo = a.modo === 'digitar' ? '···' : a.modo === 'apontar' ? '?' : '→';
+    ctx.fillText(simbolo, bx, by + 5);
+  }
   if (a.modo === 'pensar') {
     const flutua = movimentoReduzido ? 0 : Math.sin(tt * 3 + a.fase) * 4;
     ctx.fillStyle = '#ffffff';
@@ -800,15 +1105,22 @@ function laco(agora) {
     const pausado = eventoAtual && !tocando && !passoManual && a.ativo;
     if (distancia > 3 && !pausado) {
       if (movimentoReduzido) {
-        a.x = a.alvoX; a.y = a.alvoY;
+        a.x = a.alvoX; a.y = a.alvoY; a.velocidade = 0;
       } else {
-        const passo = Math.min(distancia, 205 * velocidade * dt);
+        // Acelera ao sair e desacelera ao chegar: sem teleporte e
+        // sem deslizar, o ciclo de passos acompanha a distância.
+        const teto = 215 * velocidade;
+        const alvoVel = Math.min(teto, 55 + distancia * 1.15);
+        a.velocidade += (alvoVel - a.velocidade) * Math.min(1, dt * 7);
+        const passo = Math.min(distancia, a.velocidade * dt);
         a.x += (dx / distancia) * passo;
         a.y += (dy / distancia) * passo;
+        a.fasePasso += passo * 0.16;
         if (Math.abs(dx) > 4) a.direcao = dx > 0 ? 1 : -1;
         if (a.modo !== 'andar' && !a.ativo) a.modo = 'andar';
       }
     } else if (distancia <= 3 && a.modo === 'andar' && !a.ativo) {
+      a.velocidade = 0;
       a.modo = def.id === 'diagnostico' ? 'dormir'
         : def.id === 'marco' && !el('alerta-marco').hidden ? 'acenar' : 'idle';
     }
@@ -819,6 +1131,8 @@ function laco(agora) {
   for (const def of DEFINICOES) desenharConsole(def, t);
   const ordenados = [...DEFINICOES].sort((p, q) => agentes[p.id].y - agentes[q.id].y);
   for (const def of ordenados) desenharPersonagem(agentes[def.id], t);
+  desenharEfeitos(movimentoReduzido ? 0 : dt);
+  if (cartaoAgenteId) posicionarCartao();
   requestAnimationFrame(laco);
 }
 
@@ -870,7 +1184,12 @@ el('seletor-velocidade').addEventListener('change', (e) => {
 
 /* ---------- GitHub ao vivo: API pública, sem token ---------- */
 const API_GITHUB = 'https://api.github.com/repos/Marcojr1993/nexus-piloto-orquestrador';
+const INTERVALO_GITHUB = 15000;
 let ultimoDadoBom = null;
+let proximaConsultaGithub = Date.now() + INTERVALO_GITHUB;
+// Cache ETag por rota: consulta condicional que volta 304 não conta
+// no limite da API pública sem token, então 15s cabe sem estourar.
+const cacheGithub = {};
 
 function textoSeguro(valor) {
   return valor == null ? '' : String(valor);
@@ -890,9 +1209,11 @@ function horaLocal(iso) {
 }
 
 async function buscarGithub(caminho) {
-  const resposta = await fetch(API_GITHUB + caminho, {
-    headers: { Accept: 'application/vnd.github+json' }
-  });
+  const cabecalhos = { Accept: 'application/vnd.github+json' };
+  const guardado = cacheGithub[caminho];
+  if (guardado && guardado.etag) cabecalhos['If-None-Match'] = guardado.etag;
+  const resposta = await fetch(API_GITHUB + caminho, { headers: cabecalhos });
+  if (resposta.status === 304 && guardado) return guardado.dados;
   if (resposta.status === 403 || resposta.status === 429) {
     const reset = resposta.headers.get('x-ratelimit-reset');
     const quando = reset
@@ -902,7 +1223,9 @@ async function buscarGithub(caminho) {
     throw new Error('Limite de consultas da API do GitHub atingido (sem token são poucas por hora).' + quando);
   }
   if (!resposta.ok) throw new Error('A API do GitHub respondeu HTTP ' + resposta.status + '.');
-  return resposta.json();
+  const dados = await resposta.json();
+  cacheGithub[caminho] = { etag: resposta.headers.get('etag'), dados };
+  return dados;
 }
 
 function desenharGithub(dados) {
@@ -970,6 +1293,7 @@ function desenharGithub(dados) {
 }
 
 async function consultarGithub() {
+  proximaConsultaGithub = Date.now() + INTERVALO_GITHUB;
   const erro = el('github-erro');
   try {
     const [prs, commits, ci] = await Promise.all([
@@ -1007,6 +1331,13 @@ async function consultarGithub() {
   }
 }
 el('btn-github').addEventListener('click', consultarGithub);
+setInterval(() => {
+  const resta = Math.max(0, Math.ceil((proximaConsultaGithub - Date.now()) / 1000));
+  el('github-proxima').textContent = document.hidden
+    ? 'Consulta pausada com a aba oculta.'
+    : 'Próxima consulta em ' + resta + 's.';
+  if (!document.hidden && Date.now() >= proximaConsultaGithub) consultarGithub();
+}, 1000);
 
 /* ---------- Cópia embutida de reserva ----------
    Só entra se o fetch do JSON falhar, e a tela avisa que é cópia
@@ -1017,7 +1348,6 @@ const RESERVA = {"001": {"rodada": "001", "titulo": "Login do Sauce Demo", "tare
 montarParty();
 carregarRodada(el('seletor-rodada').value);
 consultarGithub();
-setInterval(consultarGithub, 15000);
 requestAnimationFrame(laco);
 
 // Gancho de conferência para teste automatizado do painel.
@@ -1036,10 +1366,15 @@ window.__painel = {
     resultadoTitulo: el('resultado-titulo').textContent,
     githubErro: el('github-erro').hidden ? '' : el('github-erro').textContent,
     githubHora: el('github-hora').textContent,
+    cartaoAgente: cartaoAgenteId,
+    cartaoFixado,
+    cartaoTexto: el('cartao-agente').hidden ? '' : el('cartao-agente').textContent,
     agentes: Object.fromEntries(DEFINICOES.map((d) => [d.id, {
       x: Math.round(agentes[d.id].x), y: Math.round(agentes[d.id].y),
       modo: agentes[d.id].modo, status: agentes[d.id].status,
-      ativo: agentes[d.id].ativo, pacote: agentes[d.id].pacote
+      ativo: agentes[d.id].ativo, pacote: agentes[d.id].pacote,
+      fazendo: agentes[d.id].fazendo, pensando: agentes[d.id].pensando,
+      ultimaEntrega: agentes[d.id].ultimaEntrega
     }]))
   })
 };
