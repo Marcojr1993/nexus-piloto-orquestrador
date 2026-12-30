@@ -12,5 +12,8 @@
   "license": "ISC",
   "devDependencies": {
     "@playwright/test": "^1.66.1"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0"
   }
 }
