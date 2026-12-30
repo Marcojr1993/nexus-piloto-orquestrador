@@ -1,0 +1,137 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "piloto": {
+      "$outro": {
+        ".read": false,
+        ".write": false
+      },
+      "estado": {
+        "$outro": {
+          ".validate": false
+        },
+        ".read": true,
+        ".validate": "newData.hasChildren(['versao', 'atualizadoEm', 'agentes'])",
+        ".write": "auth != null && auth.token.emissor === true",
+        "agentes": {
+          "$agente": {
+            "$outro": {
+              ".validate": false
+            },
+            ".validate": "$agente.matches(/^(nexus|leitor|construtor|revisor|executor|fiscal|diagnostico|marco)$/) && newData.hasChildren(['estado', 'fazendo', 'atualizadoEm'])",
+            "atualizadoEm": {
+              ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 40"
+            },
+            "estado": {
+              ".validate": "newData.isString() && newData.val().matches(/^(aguardando|trabalhando|pensando|entregando|esperando-aprovacao|sucesso|falha|desconectado)$/)"
+            },
+            "fazendo": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 280"
+            },
+            "pensando": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 280)"
+            },
+            "ultimaEntrega": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 280)"
+            }
+          }
+        },
+        "atualizadoEm": {
+          ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 40"
+        },
+        "rodada": {
+          "$outro": {
+            ".validate": false
+          },
+          ".validate": "newData.val() === null || newData.hasChildren(['id', 'titulo', 'situacao', 'iniciadaEm'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{3}$/)"
+          },
+          "iniciadaEm": {
+            ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 40"
+          },
+          "situacao": {
+            ".validate": "newData.isString() && newData.val().matches(/^(em-andamento|aguardando-aprovacao|concluida|falhou)$/)"
+          },
+          "titulo": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 160"
+          },
+          "ultimoSeq": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        },
+        "versao": {
+          ".validate": "newData.val() === 1"
+        }
+      },
+      "eventos": {
+        "$rodadaId": {
+          "$eventoId": {
+            "$outro": {
+              ".validate": false
+            },
+            ".validate": "newData.hasChildren(['versao', 'rodadaId', 'seq', 'tipo', 'agente', 'etapa', 'estado', 'fazendo', 'emissor', 'ocorridoEm'])",
+            ".write": "auth != null && auth.token.emissor === true && !data.exists()",
+            "agente": {
+              ".validate": "newData.isString() && newData.val().matches(/^(nexus|leitor|construtor|revisor|executor|fiscal|diagnostico|marco)$/)"
+            },
+            "emissor": {
+              ".validate": "newData.isString() && newData.val().matches(/^(nexus|executor-claude-code|ci-github|marco)$/)"
+            },
+            "entregaPara": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().matches(/^(nexus|leitor|construtor|revisor|executor|fiscal|diagnostico|marco)$/))"
+            },
+            "estado": {
+              ".validate": "newData.isString() && newData.val().matches(/^(aguardando|trabalhando|pensando|entregando|esperando-aprovacao|sucesso|falha|desconectado)$/)"
+            },
+            "etapa": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+            },
+            "fazendo": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 280"
+            },
+            "link": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().beginsWith('https://') && newData.val().length <= 500)"
+            },
+            "ocorridoEm": {
+              ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 40"
+            },
+            "pensando": {
+              ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 280)"
+            },
+            "resultado": {
+              "$outro": {
+                ".validate": false
+              },
+              ".validate": "newData.val() === null || newData.hasChildren()",
+              "cenarios": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "ci": {
+                ".validate": "newData.isString() && newData.val().matches(/^(verde|vermelho|rodando)$/)"
+              },
+              "tempoSegundos": {
+                ".validate": "newData.isNumber() && newData.val() >= 0"
+              }
+            },
+            "rodadaId": {
+              ".validate": "newData.val() === $rodadaId"
+            },
+            "seq": {
+              ".validate": "newData.isNumber() && newData.val() >= 1"
+            },
+            "tipo": {
+              ".validate": "newData.isString() && newData.val().matches(/^(rodada\\.(iniciada|concluida|falhou)|etapa\\.(iniciada|concluida|falhou)|agente\\.(pensando|entregou)|aprovacao\\.(solicitada|concedida|recusada)|ci\\.(iniciado|concluido)|heartbeat)$/)"
+            },
+            "versao": {
+              ".validate": "newData.val() === 1"
+            }
+          },
+          ".validate": "$rodadaId.matches(/^[0-9]{3}$/)"
+        },
+        ".read": true
+      }
+    }
+  }
+}
