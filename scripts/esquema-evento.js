@@ -8,7 +8,7 @@
 
 const AGENTES = ['nexus', 'leitor', 'construtor', 'revisor', 'executor',
   'fiscal', 'diagnostico', 'marco'];
-const EMISSORES = ['nexus', 'executor-claude-code', 'ci-github', 'marco'];
+const EMISSORES = ['nexus', 'executor-claude-code', 'ci-github', 'marco', 'maquina'];
 const ESTADOS = ['aguardando', 'trabalhando', 'pensando', 'entregando',
   'esperando-aprovacao', 'sucesso', 'falha', 'desconectado'];
 const TIPOS = ['rodada.iniciada', 'rodada.concluida', 'rodada.falhou',
