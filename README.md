@@ -107,3 +107,14 @@ request do código. Assim o replay nasce junto com a entrega, sem
 trabalho manual depois. O formato do JSON, campo a campo, está em
 [painel/README.md](painel/README.md), junto com o passo a passo
 completo do painel.
+
+## Escrita por ponto único, releitura e marca de origem
+
+Toda escrita da esteira, evento, BDD, relatório e status, passa por
+`scripts/escrita.js`: esquema fechado validado antes de escrever,
+marca de origem obrigatória de quem criou, agente ou humano, e
+releitura da fonte conferindo o conteúdo antes de declarar sucesso.
+A marca vira a métrica IA contra humano de cada relatório, calculada
+de registro real por `scripts/medir-origem.js`. Contrato completo,
+destinos futuros documentados e prova em
+[docs/escrita-ponto-unico.md](docs/escrita-ponto-unico.md).

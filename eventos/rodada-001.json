@@ -41,6 +41,59 @@
       "nome": "Marco"
     }
   ],
+  "artefatos": [
+    {
+      "fonte": "evento 1 da rodada: Nexus montou o BDD e esperou aprovação",
+      "nome": "BDD da tarefa 001",
+      "origem": {
+        "autor": "nexus",
+        "natureza": "ia"
+      },
+      "tipo": "bdd"
+    },
+    {
+      "fonte": "evento de aprovação do BDD na rodada",
+      "nome": "Aprovação do BDD",
+      "origem": {
+        "autor": "marco",
+        "natureza": "humano"
+      },
+      "tipo": "aprovacao-bdd"
+    },
+    {
+      "fonte": "evento de construção da rodada",
+      "nome": "Código do teste (tests/login.spec.js e pages/PaginaLogin.js)",
+      "origem": {
+        "autor": "construtor",
+        "natureza": "ia"
+      },
+      "tipo": "codigo"
+    },
+    {
+      "fonte": "evento de evidências da rodada",
+      "nome": "Evidências (screenshots e resumo)",
+      "origem": {
+        "autor": "nexus",
+        "natureza": "ia"
+      },
+      "tipo": "evidencias"
+    },
+    {
+      "fonte": "evento de pull request da rodada",
+      "nome": "Pull request",
+      "origem": {
+        "autor": "construtor",
+        "natureza": "ia"
+      },
+      "tipo": "pull-request"
+    },
+    {
+      "fonte": "relatório criado depois, na padronização; autoria não registrada na rodada",
+      "nome": "Relatório padronizado da rodada",
+      "origem": null,
+      "tipo": "relatorio"
+    }
+  ],
   "data": "2026-12-29",
   "eventos": [
     {

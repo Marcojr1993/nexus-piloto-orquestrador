@@ -16,7 +16,12 @@ Cada `relatorios/rodada-NNN.md` tem, nesta ordem:
 3. **Tempo por etapa**: tabela gerada de `eventos/rodada-NNN.json`
    com `node scripts/medir-etapas.js eventos/rodada-NNN.json --markdown`.
    Etapa sem horário registrado fica como não registrado.
-4. **Leitura do fiscal**: o que a rodada provou, o que não provou e
+4. **Origem, IA contra humano**: tabela gerada de
+   `eventos/rodada-NNN.json` com
+   `node scripts/medir-origem.js eventos/rodada-NNN.json --markdown`.
+   Toda escrita da esteira leva marca de origem; artefato sem
+   autoria registrada fica como não registrado, fora da proporção.
+5. **Leitura do fiscal**: o que a rodada provou, o que não provou e
    o que falta registrar na próxima.
 
 ## Como as próximas rodadas registram tempo sozinhas
