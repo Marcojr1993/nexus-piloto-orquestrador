@@ -4,11 +4,11 @@
   "tarefa": "tarefas/003-ordenacao-catalogo-ensaio.md",
   "data": "2026-12-30",
   "resultado": {
-    "estado": "Aguardando portão 2 do Marco",
+    "estado": "Portão 2 aprovado pelo Marco em 30/12/2026 às 23:25",
     "cenarios": "5 de 5 ordenação; suíte completa 24 de 24",
     "tempo": "23,6s suíte completa local",
-    "ci": "não registrado",
-    "detalhe": "Diagnóstico classificado às cegas, aguardando aprovação do Marco. Prova ao vivo não aconteceu: sem credencial do emissor neste ambiente.",
+    "ci": "verde no PR #9",
+    "detalhe": "Diagnóstico classificado às cegas 3 de 3 e aprovado pelo Marco no portão 2, evento 10. Antes disso a rodada aguardou o portão, histórico preservado nos eventos 8 e 9. Prova ao vivo não aconteceu: sem credencial do emissor neste ambiente, chave no PC do Marco.",
     "link": null
   },
   "agentes": [
@@ -259,12 +259,36 @@
       "ocorridoEm": "2026-12-30T23:19:07.887-03:00",
       "fim": "2026-12-30T23:19:07.887-03:00",
       "pensando": "Esteira parada de verdade até a decisão registrada."
+    },
+    {
+      "ordem": 10,
+      "seq": 10,
+      "horario": "23:25",
+      "agente": "marco",
+      "etapa": "Aprovação",
+      "status": "sucesso",
+      "estado": "sucesso",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Portão 2 aprovado: classificações do diagnóstico aprovadas e merge do PR #9 autorizado.",
+      "fazendo": "Portão 2 aprovado: classificações do diagnóstico aprovadas e merge do PR #9 autorizado.",
+      "entrega": null,
+      "tipo": "aprovacao.concedida",
+      "emissor": "marco",
+      "origem": {
+        "autor": "marco",
+        "natureza": "humano",
+        "registradoPor": "marco"
+      },
+      "ocorridoEm": "2026-12-30T23:25:14.546-03:00",
+      "fim": "2026-12-30T23:25:14.546-03:00",
+      "pensando": "Diagnóstico provado às cegas, rodada pode fechar."
     }
   ],
   "origem": {
     "autor": "marco",
     "natureza": "humano",
-    "registradoPor": "nexus"
+    "registradoPor": "marco"
   },
   "artefatos": [
     {

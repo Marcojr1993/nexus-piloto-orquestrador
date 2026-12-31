@@ -10,8 +10,11 @@
   registrado como evento 1 antes de qualquer código.
 - Produto: 5 de 5 cenários de ordenação verdes. Suíte completa
   24 de 24 em 23,6s locais, login, compra, escrita e ordenação.
-- Estado final: **aguardando portão 2 do Marco**, aprovar ou recusar
-  as classificações do diagnóstico. Rodada não fechada como aprovada.
+- Estado final: **portão 2 aprovado pelo Marco** em 30/12/2026 às
+  23:25, classificações do diagnóstico aprovadas e merge do PR #9
+  autorizado, registrado como evento 10. Antes disso a rodada
+  aguardou o portão, histórico preservado nos eventos 8 e 9 e nas
+  seções abaixo, escritas com o portão ainda aberto.
 - Prova ao vivo: **não aconteceu**. A chave do emissor está no PC do
   Marco fora do repositório e não neste ambiente. Eventos gravados
   só no arquivo oficial `eventos/rodada-003.json`, com `--sem-firebase`
@@ -121,12 +124,15 @@ as regras republicadas com emissor máquina:
 | Execução | executor | 23:18 | 0s | segmento medido desde Execução (23:18) até esta etapa |
 | Diagnóstico | diagnostico | 23:19 | 1min | segmento medido desde Execução (23:18) até esta etapa |
 | Aprovação | marco | 23:19 | 0s | segmento medido desde Diagnóstico (23:19) até esta etapa |
+| Aprovação | marco | 23:25 | 6min | segmento medido desde Aprovação (23:19) até esta etapa, espera real do portão 2 |
 
 ## Origem, IA, humano e máquina
 
-Eventos da rodada: 9 no total, 3 de IA (33,3%), 2 do humano (22,2%)
-e 4 de máquina (44,4%). Fonte: campo agente de cada evento em
-`eventos/rodada-003.json`.
+Eventos da rodada: 10 no total, 3 de IA (30,0%), 3 do humano
+(30,0%) e 4 de máquina (40,0%), medido por
+`scripts/medir-origem.js` sobre `eventos/rodada-003.json` depois do
+evento 10. Antes do portão 2 eram 9 eventos, 33,3% IA, 22,2% humano
+e 44,4% máquina.
 
 | Artefato | Origem | Fonte do registro |
 |---|---|---|
@@ -147,4 +153,5 @@ com BDD alterado, executor máquina sem disfarce possível e
 diagnóstico classificando três classes às cegas com evidência.
 Não provou: painel ao vivo reagindo no celular, mutação das
 asserções de conjunto, extremos e carrinho, e republicação das
-regras com emissor máquina no console. Portão 2 aberto.
+regras com emissor máquina no console. Portão 2 aprovado pelo Marco
+às 23:25, evento 10, merge do PR #9 autorizado por ele.
