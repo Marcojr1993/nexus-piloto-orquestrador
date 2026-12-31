@@ -1,0 +1,45 @@
+{
+  "rodada": "003",
+  "artefatos": [
+    {
+      "arquivo": "tarefas/003-ordenacao-catalogo-ensaio.md",
+      "sha256": "ee9d98d3c71f517ff9710c527547b7c201df955c141d0bf29054c6fc75e1e156"
+    },
+    {
+      "arquivo": "tests/ordenacao.spec.js",
+      "sha256": "23cdce9f1872a9af584e6938bea2786a5729de1198d218d669bd9ade96a9cdaf"
+    },
+    {
+      "arquivo": "pages/PaginaCatalogo.js",
+      "sha256": "7790eb36bc0e2a51b646430639a4013382ffc9662ed84d8e76f1b2952a230083"
+    },
+    {
+      "arquivo": "scripts/executar-suite.js",
+      "sha256": "9ad0aeb18a6bb6244526f763ac73d68473cdf749798a466fe45351f5da16a139"
+    },
+    {
+      "arquivo": "scripts/aprovacao.js",
+      "sha256": "b4bb39d0a13e1b3d3bb2d7a9f314b0180c5fd3f1633b5c105b6b84bd68ee5375"
+    },
+    {
+      "arquivo": "scripts/escrita.js",
+      "sha256": "df988da77387854d24abc6f7f475cae7b22a152628782a74c4c8509da667a8fa"
+    },
+    {
+      "arquivo": "scripts/esquema-evento.js",
+      "sha256": "999b34d6dc223ff6ff6ea872a39556b07648827f73672905890283fd7620e5a8"
+    },
+    {
+      "arquivo": "scripts/emissor.js",
+      "sha256": "4fb79600cb28df04a165f70c4367ff08ff657f4aa30e76bb3a9b83fe70859890"
+    },
+    {
+      "arquivo": "scripts/medir-origem.js",
+      "sha256": "4e6a1e879504c1fc615981f13a68064404b86a9435184c5d89faad09df461939"
+    },
+    {
+      "arquivo": "tests/escrita.spec.js",
+      "sha256": "2d4e13a4ed03d8a1de7a0309b202e1c1371ae091a4acb899195268da4a901059"
+    }
+  ]
+}

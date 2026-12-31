@@ -1,0 +1,340 @@
+{
+  "rodada": "003",
+  "titulo": "Rodada 003 - Ordenação do catálogo, ensaio",
+  "tarefa": "tarefas/003-ordenacao-catalogo-ensaio.md",
+  "data": "2026-12-30",
+  "resultado": {
+    "estado": "Portão 2 aprovado pelo Marco em 30/12/2026 às 23:25",
+    "cenarios": "5 de 5 ordenação; suíte completa 24 de 24",
+    "tempo": "23,6s suíte completa local",
+    "ci": "verde no PR #9",
+    "detalhe": "Diagnóstico classificado às cegas 3 de 3 e aprovado pelo Marco no portão 2, evento 10. Antes disso a rodada aguardou o portão, histórico preservado nos eventos 8 e 9. Prova ao vivo não aconteceu: sem credencial do emissor neste ambiente, chave no PC do Marco.",
+    "link": null
+  },
+  "agentes": [
+    {
+      "id": "nexus"
+    },
+    {
+      "id": "leitor"
+    },
+    {
+      "id": "construtor"
+    },
+    {
+      "id": "revisor"
+    },
+    {
+      "id": "executor"
+    },
+    {
+      "id": "fiscal"
+    },
+    {
+      "id": "diagnostico"
+    },
+    {
+      "id": "marco"
+    }
+  ],
+  "eventos": [
+    {
+      "ordem": 1,
+      "seq": 1,
+      "horario": "23:14",
+      "agente": "marco",
+      "etapa": "Aprovação",
+      "status": "sucesso",
+      "estado": "sucesso",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "BDD da rodada 003 aprovado. Hash dos blocos: a6e163bad469031d0ab7a4dd2069b91090293d00f9cb10986ceb22e430788f80",
+      "fazendo": "BDD da rodada 003 aprovado. Hash dos blocos: a6e163bad469031d0ab7a4dd2069b91090293d00f9cb10986ceb22e430788f80",
+      "entrega": "construtor",
+      "tipo": "aprovacao.concedida",
+      "emissor": "marco",
+      "origem": {
+        "autor": "marco",
+        "natureza": "humano",
+        "registradoPor": "marco"
+      },
+      "ocorridoEm": "2026-12-30T23:14:56.295-03:00",
+      "fim": "2026-12-30T23:14:56.295-03:00",
+      "pensando": "Portão 1 aberto para construir; mudou o BDD, aprovação caduca."
+    },
+    {
+      "ordem": 2,
+      "seq": 2,
+      "horario": "23:16",
+      "agente": "construtor",
+      "etapa": "Construção",
+      "status": "trabalhando",
+      "estado": "trabalhando",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Seletores mapeados na tela real e spec de ordenação escrito, cinco cenários.",
+      "fazendo": "Seletores mapeados na tela real e spec de ordenação escrito, cinco cenários.",
+      "entrega": null,
+      "tipo": "etapa.iniciada",
+      "emissor": "nexus",
+      "origem": {
+        "autor": "construtor",
+        "natureza": "ia",
+        "registradoPor": "nexus"
+      },
+      "ocorridoEm": "2026-12-30T23:16:17.183-03:00",
+      "fim": "2026-12-30T23:16:17.183-03:00",
+      "pensando": "Ordem item a item em centavos, conjunto inalterado."
+    },
+    {
+      "ordem": 3,
+      "seq": 3,
+      "horario": "23:16",
+      "agente": "executor",
+      "etapa": "Execução",
+      "status": "trabalhando",
+      "estado": "trabalhando",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Script determinístico rodando a suíte Playwright.",
+      "fazendo": "Script determinístico rodando a suíte Playwright.",
+      "entrega": null,
+      "tipo": "etapa.iniciada",
+      "emissor": "maquina",
+      "origem": {
+        "autor": "executor",
+        "natureza": "maquina",
+        "registradoPor": "maquina"
+      },
+      "ocorridoEm": "2026-12-30T23:16:19.316-03:00",
+      "fim": "2026-12-30T23:16:19.316-03:00",
+      "pensando": "Mesma entrada, mesmo formato de evidência."
+    },
+    {
+      "ordem": 4,
+      "seq": 4,
+      "horario": "23:16",
+      "agente": "executor",
+      "etapa": "Execução",
+      "status": "sucesso",
+      "estado": "sucesso",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Suíte executada pelo script, resultado verde registrado.",
+      "fazendo": "Suíte executada pelo script, resultado verde registrado.",
+      "entrega": "fiscal",
+      "tipo": "etapa.concluida",
+      "emissor": "maquina",
+      "origem": {
+        "autor": "executor",
+        "natureza": "maquina",
+        "registradoPor": "maquina"
+      },
+      "ocorridoEm": "2026-12-30T23:16:33.527-03:00",
+      "fim": "2026-12-30T23:16:33.527-03:00",
+      "pensando": "Resultado vem do processo, não de relato de agente.",
+      "resultado": {
+        "tempoSegundos": 14.2
+      }
+    },
+    {
+      "ordem": 5,
+      "seq": 5,
+      "horario": "23:16",
+      "agente": "revisor",
+      "etapa": "Revisão",
+      "status": "trabalhando",
+      "estado": "trabalhando",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Revisor e fiscal acionados em sessão de contexto limpo, manifesto fechado com hash.",
+      "fazendo": "Revisor e fiscal acionados em sessão de contexto limpo, manifesto fechado com hash.",
+      "entrega": null,
+      "tipo": "etapa.iniciada",
+      "emissor": "nexus",
+      "origem": {
+        "autor": "revisor",
+        "natureza": "ia",
+        "registradoPor": "nexus"
+      },
+      "ocorridoEm": "2026-12-30T23:16:46.888-03:00",
+      "fim": "2026-12-30T23:16:46.888-03:00",
+      "pensando": "Só tarefa, BDD e diff. Sem histórico da construção."
+    },
+    {
+      "ordem": 6,
+      "seq": 6,
+      "horario": "23:18",
+      "agente": "executor",
+      "etapa": "Execução",
+      "status": "trabalhando",
+      "estado": "trabalhando",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Script determinístico rodando a suíte Playwright.",
+      "fazendo": "Script determinístico rodando a suíte Playwright.",
+      "entrega": null,
+      "tipo": "etapa.iniciada",
+      "emissor": "maquina",
+      "origem": {
+        "autor": "executor",
+        "natureza": "maquina",
+        "registradoPor": "maquina"
+      },
+      "ocorridoEm": "2026-12-30T23:18:09.899-03:00",
+      "fim": "2026-12-30T23:18:09.899-03:00",
+      "pensando": "Mesma entrada, mesmo formato de evidência."
+    },
+    {
+      "ordem": 7,
+      "seq": 7,
+      "horario": "23:18",
+      "agente": "executor",
+      "etapa": "Execução",
+      "status": "sucesso",
+      "estado": "sucesso",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Suíte executada pelo script, resultado verde registrado.",
+      "fazendo": "Suíte executada pelo script, resultado verde registrado.",
+      "entrega": "fiscal",
+      "tipo": "etapa.concluida",
+      "emissor": "maquina",
+      "origem": {
+        "autor": "executor",
+        "natureza": "maquina",
+        "registradoPor": "maquina"
+      },
+      "ocorridoEm": "2026-12-30T23:18:34.734-03:00",
+      "fim": "2026-12-30T23:18:34.734-03:00",
+      "pensando": "Resultado vem do processo, não de relato de agente.",
+      "resultado": {
+        "tempoSegundos": 24.8
+      }
+    },
+    {
+      "ordem": 8,
+      "seq": 8,
+      "horario": "23:19",
+      "agente": "diagnostico",
+      "etapa": "Diagnóstico",
+      "status": "sucesso",
+      "estado": "sucesso",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Três falhas classificadas às cegas com evidência citada. Aguardando portão 2 do Marco.",
+      "fazendo": "Três falhas classificadas às cegas com evidência citada. Aguardando portão 2 do Marco.",
+      "entrega": "marco",
+      "tipo": "etapa.concluida",
+      "emissor": "nexus",
+      "origem": {
+        "autor": "diagnostico",
+        "natureza": "ia",
+        "registradoPor": "nexus"
+      },
+      "ocorridoEm": "2026-12-30T23:19:07.715-03:00",
+      "fim": "2026-12-30T23:19:07.715-03:00",
+      "pensando": "Nenhuma vira card real. Marco aprova ou recusa a classificação."
+    },
+    {
+      "ordem": 9,
+      "seq": 9,
+      "horario": "23:19",
+      "agente": "marco",
+      "etapa": "Aprovação",
+      "status": "esperando-aprovacao",
+      "estado": "esperando-aprovacao",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Portão 2: aprovar ou recusar as classificações do diagnóstico.",
+      "fazendo": "Portão 2: aprovar ou recusar as classificações do diagnóstico.",
+      "entrega": null,
+      "tipo": "aprovacao.solicitada",
+      "emissor": "nexus",
+      "origem": {
+        "autor": "marco",
+        "natureza": "humano",
+        "registradoPor": "nexus"
+      },
+      "ocorridoEm": "2026-12-30T23:19:07.887-03:00",
+      "fim": "2026-12-30T23:19:07.887-03:00",
+      "pensando": "Esteira parada de verdade até a decisão registrada."
+    },
+    {
+      "ordem": 10,
+      "seq": 10,
+      "horario": "23:25",
+      "agente": "marco",
+      "etapa": "Aprovação",
+      "status": "sucesso",
+      "estado": "sucesso",
+      "animacao": "digitar",
+      "destino": "estacao",
+      "fala": "Portão 2 aprovado: classificações do diagnóstico aprovadas e merge do PR #9 autorizado.",
+      "fazendo": "Portão 2 aprovado: classificações do diagnóstico aprovadas e merge do PR #9 autorizado.",
+      "entrega": null,
+      "tipo": "aprovacao.concedida",
+      "emissor": "marco",
+      "origem": {
+        "autor": "marco",
+        "natureza": "humano",
+        "registradoPor": "marco"
+      },
+      "ocorridoEm": "2026-12-30T23:25:14.546-03:00",
+      "fim": "2026-12-30T23:25:14.546-03:00",
+      "pensando": "Diagnóstico provado às cegas, rodada pode fechar."
+    }
+  ],
+  "origem": {
+    "autor": "marco",
+    "natureza": "humano",
+    "registradoPor": "marco"
+  },
+  "artefatos": [
+    {
+      "tipo": "bdd",
+      "nome": "BDD da tarefa 003",
+      "origem": {
+        "autor": "leitor",
+        "natureza": "ia"
+      },
+      "fonte": "cabeçalho de origem da tarefa"
+    },
+    {
+      "tipo": "aprovacao-bdd",
+      "nome": "Aprovação do BDD com hash a6e163ba",
+      "origem": {
+        "autor": "marco",
+        "natureza": "humano"
+      },
+      "fonte": "evento 1 da rodada"
+    },
+    {
+      "tipo": "codigo",
+      "nome": "Spec de ordenação e page object",
+      "origem": {
+        "autor": "construtor",
+        "natureza": "ia"
+      },
+      "fonte": "evento de construção"
+    },
+    {
+      "tipo": "execucao",
+      "nome": "Execução da suíte",
+      "origem": {
+        "autor": "executor",
+        "natureza": "maquina"
+      },
+      "fonte": "eventos do executor determinístico"
+    },
+    {
+      "tipo": "relatorio",
+      "nome": "Relatório da rodada 003",
+      "origem": {
+        "autor": "nexus",
+        "natureza": "ia"
+      },
+      "fonte": "escrita pelo ponto único"
+    }
+  ]
+}

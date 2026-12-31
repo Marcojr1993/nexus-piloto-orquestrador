@@ -27,6 +27,8 @@ const TIPOS = ['evento', 'bdd', 'relatorio', 'status'];
 const DESTINOS_REAIS = ['arquivo', 'firebase'];
 const DESTINOS_FUTUROS = ['jira', 'gerenciador-testes', 'github'];
 const AUTORES = [...AGENTES, ...EMISSORES.filter((e) => !AGENTES.includes(e))];
+// Natureza maquina e so da etapa deterministica: autor executor
+// registrado pelo emissor maquina. Agente de IA nao se disfarca.
 const CAMPOS = ['tipo', 'destino', 'origem', 'conteudo', 'adaptador'];
 
 function erro(mensagem, codigo) {
@@ -48,10 +50,17 @@ function validarOrigem(origem) {
     throw erro('autor desconhecido: "' + origem.autor +
       '". Autores: ' + AUTORES.join(', ') + '.');
   }
-  const naturezaEsperada = origem.autor === 'marco' ? 'humano' : 'ia';
-  if (origem.natureza !== naturezaEsperada) {
-    throw erro('natureza de ' + origem.autor + ' precisa ser "' +
-      naturezaEsperada + '", nao "' + origem.natureza + '".');
+  if (origem.natureza === 'maquina') {
+    if (origem.autor !== 'executor' || origem.registradoPor !== 'maquina') {
+      throw erro('natureza maquina so vale para autor executor ' +
+        'registradoPor maquina; agente nao se disfarca de maquina.');
+    }
+  } else {
+    const naturezaEsperada = origem.autor === 'marco' ? 'humano' : 'ia';
+    if (origem.natureza !== naturezaEsperada) {
+      throw erro('natureza de ' + origem.autor + ' precisa ser "' +
+        naturezaEsperada + '", nao "' + origem.natureza + '".');
+    }
   }
   if (origem.registradoPor != null &&
       !AUTORES.includes(origem.registradoPor)) {

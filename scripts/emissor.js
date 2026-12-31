@@ -255,7 +255,8 @@ class Emissor {
       entrega: evento.entregaPara || null,
       tipo: evento.tipo, emissor: evento.emissor,
       origem: { autor: evento.agente,
-        natureza: evento.agente === 'marco' ? 'humano' : 'ia',
+        natureza: evento.emissor === 'maquina' ? 'maquina'
+          : evento.agente === 'marco' ? 'humano' : 'ia',
         registradoPor: evento.emissor },
       ocorridoEm, fim: ocorridoEm,
     };
@@ -317,6 +318,7 @@ class Emissor {
         this._ultimoAgente = evento.agente;
         this._ultimoEstadoAgente = agenteEstado;
         this._rodadaAtual = evento.rodadaId;
+        this._ultimoEmissor = evento.emissor;
         if (this.transporte.registrarDesconexao) {
           await this.transporte.registrarDesconexao(evento.agente);
         }
@@ -340,7 +342,9 @@ class Emissor {
         await escrever({
           tipo: 'status', destino: 'firebase',
           origem: { autor: this._ultimoAgente,
-            natureza: this._ultimoAgente === 'marco' ? 'humano' : 'ia' },
+            natureza: this._ultimoEmissor === 'maquina' ? 'maquina'
+              : this._ultimoAgente === 'marco' ? 'humano' : 'ia',
+            registradoPor: this._ultimoEmissor },
           conteudo: { caminhos: {
             [`piloto/estado/agentes/${this._ultimoAgente}/atualizadoEm`]: quando,
             'piloto/estado/atualizadoEm': quando,

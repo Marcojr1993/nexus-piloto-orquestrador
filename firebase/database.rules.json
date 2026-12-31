@@ -77,7 +77,7 @@
               ".validate": "newData.isString() && newData.val().matches(/^(nexus|leitor|construtor|revisor|executor|fiscal|diagnostico|marco)$/)"
             },
             "emissor": {
-              ".validate": "newData.isString() && newData.val().matches(/^(nexus|executor-claude-code|ci-github|marco)$/)"
+              ".validate": "newData.isString() && newData.val().matches(/^(nexus|executor-claude-code|ci-github|marco|maquina)$/)"
             },
             "entregaPara": {
               ".validate": "newData.val() === null || (newData.isString() && newData.val().matches(/^(nexus|leitor|construtor|revisor|executor|fiscal|diagnostico|marco)$/))"

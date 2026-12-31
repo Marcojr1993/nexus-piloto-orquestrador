@@ -192,3 +192,57 @@ test('metrica de origem das rodadas 001 e 002 nasce do registro', () => {
     expect(m.artefatosResumo.naoRegistrado).toBeGreaterThan(0);
   }
 });
+
+test('origem maquina so vale para executor deterministico', async () => {
+  let chamou = 0;
+  const adaptador = {
+    escrever: async () => { chamou++; },
+    reler: async () => ({}),
+  };
+  const disfarces = [
+    { autor: 'construtor', natureza: 'maquina', registradoPor: 'maquina' },
+    { autor: 'nexus', natureza: 'maquina', registradoPor: 'maquina' },
+    { autor: 'marco', natureza: 'maquina', registradoPor: 'maquina' },
+    { autor: 'executor', natureza: 'maquina', registradoPor: 'nexus' },
+    { autor: 'executor', natureza: 'maquina' },
+  ];
+  for (const origem of disfarces) {
+    await expect(escrever({ tipo: 'status', destino: 'arquivo',
+      origem, conteudo: { etapa: 'Execução' }, adaptador }))
+      .rejects.toThrow(/maquina/);
+  }
+  expect(chamou).toBe(0);
+
+  const dir = tmp();
+  const arquivo = path.join(dir, 'execucao.json');
+  const r = await escrever({
+    tipo: 'status', destino: 'arquivo',
+    origem: { autor: 'executor', natureza: 'maquina',
+      registradoPor: 'maquina' },
+    conteudo: { etapa: 'Execução', resultado: 'verde' },
+    adaptador: adaptadorArquivo(arquivo),
+  });
+  expect(r.verificado).toBe(true);
+  expect(JSON.parse(fs.readFileSync(arquivo, 'utf8')).origem.natureza)
+    .toBe('maquina');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('aprovacao com hash caduca se o BDD mudar', async () => {
+  const { hashBdd, verificarAprovacao } = require('../scripts/aprovacao');
+  const tarefa = path.join(__dirname, '..', 'tarefas',
+    '003-ordenacao-catalogo-ensaio.md');
+  const hashAprovado =
+    'a6e163bad469031d0ab7a4dd2069b91090293d00f9cb10986ceb22e430788f80';
+  expect(verificarAprovacao(tarefa, hashAprovado).aprovado).toBe(true);
+
+  const dir = tmp();
+  const copia = path.join(dir, 'tarefa-alterada.md');
+  const texto = fs.readFileSync(tarefa, 'utf8')
+    .replace('menor para o maior', 'menor para o menor');
+  fs.writeFileSync(copia, texto);
+  expect(hashBdd(texto)).not.toBe(hashAprovado);
+  expect(() => verificarAprovacao(copia, hashAprovado))
+    .toThrow(/caducou/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

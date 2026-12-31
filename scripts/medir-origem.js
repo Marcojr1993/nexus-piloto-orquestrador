@@ -26,19 +26,21 @@ function proporcao(parte, total) {
 
 function medirOrigem(rodada) {
   const eventos = rodada.eventos || [];
-  const contagem = { total: eventos.length, ia: 0, humano: 0,
+  const contagem = { total: eventos.length, ia: 0, humano: 0, maquina: 0,
     naoRegistrado: 0 };
   const porEtapa = eventos.map((ev) => {
     const natureza = naturezaDoEvento(ev);
     if (natureza === 'ia') contagem.ia++;
     else if (natureza === 'humano') contagem.humano++;
+    else if (natureza === 'maquina') contagem.maquina++;
     else contagem.naoRegistrado++;
     return { ordem: ev.ordem, etapa: ev.etapa, agente: ev.agente,
       natureza: natureza || 'não registrado' };
   });
-  const comOrigem = contagem.ia + contagem.humano;
+  const comOrigem = contagem.ia + contagem.humano + contagem.maquina;
   contagem.iaPct = proporcao(contagem.ia, comOrigem);
   contagem.humanoPct = proporcao(contagem.humano, comOrigem);
+  contagem.maquinaPct = proporcao(contagem.maquina, comOrigem);
 
   const artefatos = (rodada.artefatos || []).map((a) => ({
     tipo: a.tipo, nome: a.nome,
@@ -48,11 +50,12 @@ function medirOrigem(rodada) {
     natureza: a.origem ? a.origem.natureza : null,
     fonte: a.fonte || 'não registrado',
   }));
-  const artefatosResumo = { total: artefatos.length, ia: 0, humano: 0,
+  const artefatosResumo = { total: artefatos.length, ia: 0, humano: 0, maquina: 0,
     naoRegistrado: 0 };
   for (const a of artefatos) {
     if (a.natureza === 'ia') artefatosResumo.ia++;
     else if (a.natureza === 'humano') artefatosResumo.humano++;
+    else if (a.natureza === 'maquina') artefatosResumo.maquina++;
     else artefatosResumo.naoRegistrado++;
   }
   return { eventos: contagem, porEtapa, artefatos, artefatosResumo };
@@ -61,8 +64,9 @@ function medirOrigem(rodada) {
 function markdown(rodada, m) {
   const linhas = [];
   linhas.push('Eventos da rodada: ' + m.eventos.total + ' no total, ' +
-    m.eventos.ia + ' de IA (' + m.eventos.iaPct + ') e ' +
-    m.eventos.humano + ' do humano (' + m.eventos.humanoPct + ')' +
+    m.eventos.ia + ' de IA (' + m.eventos.iaPct + '), ' +
+    m.eventos.humano + ' do humano (' + m.eventos.humanoPct + ') e ' +
+    m.eventos.maquina + ' de máquina (' + m.eventos.maquinaPct + ')' +
     (m.eventos.naoRegistrado
       ? ', ' + m.eventos.naoRegistrado + ' sem origem registrada' : '') +
     '. Fonte: campo agente de cada evento em `eventos/rodada-' +
@@ -76,7 +80,8 @@ function markdown(rodada, m) {
   linhas.push('');
   linhas.push('Artefatos: ' + m.artefatosResumo.total + ' no total, ' +
     m.artefatosResumo.ia + ' de IA, ' + m.artefatosResumo.humano +
-    ' do humano e ' + m.artefatosResumo.naoRegistrado +
+    ' do humano, ' + m.artefatosResumo.maquina + ' de máquina e ' +
+    m.artefatosResumo.naoRegistrado +
     ' sem autoria registrada, fora da proporção.');
   return linhas.join('\n');
 }
@@ -95,6 +100,7 @@ if (require.main === module) {
     console.log('Rodada ' + rodada.rodada + ': eventos ' +
       m.eventos.ia + ' IA (' + m.eventos.iaPct + '), ' +
       m.eventos.humano + ' humano (' + m.eventos.humanoPct + '), ' +
+      m.eventos.maquina + ' máquina (' + m.eventos.maquinaPct + '), ' +
       m.eventos.naoRegistrado + ' não registrado; artefatos ' +
       m.artefatosResumo.ia + ' IA, ' + m.artefatosResumo.humano +
       ' humano, ' + m.artefatosResumo.naoRegistrado + ' não registrado.');
