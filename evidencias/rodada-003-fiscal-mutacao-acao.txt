@@ -1,0 +1,38 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/ordenacao.spec.js:39:3 › Ordenação do catálogo no Sauce Demo › ordenar por preço do menor para o maior (2.8s)
+
+
+  1) tests/ordenacao.spec.js:39:3 › Ordenação do catálogo no Sauce Demo › ordenar por preço do menor para o maior 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      44 |     // Item a item, não só primeiro e último. Se a ordenação quebrar,
+      45 |     // algum par vizinho denuncia.
+    > 46 |     expect(ordemCrescente(precos)).toBe(true);
+         |                                    ^
+      47 |     expect(precos[0]).toBe(Math.min(...precosAntes));
+      48 |     expect(precos[precos.length - 1]).toBe(Math.max(...precosAntes));
+      49 |     expect(mesmoConjunto(nomes, nomesAntes)).toBe(true);
+        at /home/hatch/workspace/nexus-qa/piloto-orquestrador/tests/ordenacao.spec.js:46:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/ordenacao-Ordenação-do-cat-589ce-preço-do-menor-para-o-maior/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/ordenacao-Ordenação-do-cat-589ce-preço-do-menor-para-o-maior/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/ordenacao-Ordenação-do-cat-589ce-preço-do-menor-para-o-maior/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/ordenacao-Ordenação-do-cat-589ce-preço-do-menor-para-o-maior/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/ordenacao.spec.js:39:3 › Ordenação do catálogo no Sauce Demo › ordenar por preço do menor para o maior 

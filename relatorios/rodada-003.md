@@ -52,12 +52,19 @@ listou asserções provadas e não provadas e pediu a mutação de ordem.
 
 ### 2. Fiscal prova por mutação
 
-Expectativa de ordem crescente invertida para decrescente no cenário
-menor para maior: suíte **falhou** naquele cenário, saída em
-`evidencias/rodada-003-fiscal-mutacao.txt`. Restaurada, passou.
-Asserção de ordem item a item provada. As demais asserções, conjunto
-inalterado, extremos, carrinho, não foram mutadas nesta rodada e
-ficam registradas como não provadas por mutação.
+Duas mutações. Expectativa invertida, forma literal do BDD: suíte
+**falhou**, saída em `evidencias/rodada-003-fiscal-mutacao.txt`.
+O fiscal de contexto limpo apontou que isso prova o outro helper e
+pediu mutação mais forte, inverter a ação mantendo a expectativa:
+ordenar maior para menor esperando crescente também **falhou**,
+saída em `evidencias/rodada-003-fiscal-mutacao-acao.txt`. Restaurado,
+passou nas duas. Asserção central de ordem provada de verdade.
+Achados do fiscal registrados sem maquiagem: causa não provada em
+cenário isolado, sem pré-condição de que a ordem inicial difere da
+esperada, um ordenar que não faz nada pode passar isolado; conjunto
+provado por nome, não por pareamento nome e preço; cenário do
+carrinho prova invariante, não prova que reordenou. As demais
+asserções não foram mutadas e ficam como não provadas por mutação.
 
 ### 3. Aprovação com hash caduca
 
