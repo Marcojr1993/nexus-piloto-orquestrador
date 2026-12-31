@@ -49,6 +49,21 @@ não registrado.
 | Entrega | nexus | 29/12/2026 | não registrado | sem horário registrado no evento |
 | Aguardando aprovação | marco | 29/12/2026 | não registrado | sem horário registrado no evento |
 
+## Origem, IA contra humano
+
+Eventos da rodada: 12 no total, 10 de IA (83,3%) e 2 do humano (16,7%). Fonte: campo agente de cada evento em `eventos/rodada-002.json`.
+
+| Artefato | Origem | Fonte do registro |
+|---|---|---|
+| BDD da tarefa 002 | não registrado | autoria do texto não registrada; aprovação do Marco registrada às 19:15 |
+| Aprovação do BDD | marco (humano) | evento de aprovação do BDD na rodada |
+| Código do teste (tests/compra.spec.js e pages/PaginaCompra.js) | construtor (ia) | evento de construção da rodada |
+| Evidências (screenshots e resumo) | nexus (ia) | evento de evidências da rodada |
+| Pull request | construtor (ia) | evento de pull request da rodada |
+| Relatório padronizado da rodada | não registrado | relatório criado depois, na padronização; autoria não registrada na rodada |
+
+Artefatos: 6 no total, 3 de IA, 1 do humano e 2 sem autoria registrada, fora da proporção.
+
 ## Leitura do fiscal
 
 - **Provou**: a esteira repete o ciclo num fluxo novo, com total

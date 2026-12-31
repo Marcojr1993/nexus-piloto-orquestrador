@@ -49,6 +49,21 @@ não registrado. Não há segmento mensurável nesta rodada.
 | Aprovação final | marco | 29/12/2026 | não registrado | sem horário registrado no evento |
 | Encerramento | nexus | 29/12/2026 | não registrado | sem horário registrado no evento |
 
+## Origem, IA contra humano
+
+Eventos da rodada: 13 no total, 11 de IA (84,6%) e 2 do humano (15,4%). Fonte: campo agente de cada evento em `eventos/rodada-001.json`.
+
+| Artefato | Origem | Fonte do registro |
+|---|---|---|
+| BDD da tarefa 001 | nexus (ia) | evento 1 da rodada: Nexus montou o BDD e esperou aprovação |
+| Aprovação do BDD | marco (humano) | evento de aprovação do BDD na rodada |
+| Código do teste (tests/login.spec.js e pages/PaginaLogin.js) | construtor (ia) | evento de construção da rodada |
+| Evidências (screenshots e resumo) | nexus (ia) | evento de evidências da rodada |
+| Pull request | construtor (ia) | evento de pull request da rodada |
+| Relatório padronizado da rodada | não registrado | relatório criado depois, na padronização; autoria não registrada na rodada |
+
+Artefatos: 6 no total, 4 de IA, 1 do humano e 1 sem autoria registrada, fora da proporção.
+
 ## Leitura do fiscal
 
 - **Provou**: login automatizado com seletores mapeados na tela real,

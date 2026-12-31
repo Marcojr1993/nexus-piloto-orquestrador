@@ -83,8 +83,9 @@ const valido = {
 };
 
 test('evento valido publica estado e trilha, arquivo e banco contam a mesma historia', async () => {
-  const { evento, publicado } = await emissor.emitir(valido);
+  const { evento, publicado, verificado } = await emissor.emitir(valido);
   assert.equal(publicado, true);
+  assert.equal(verificado, true, 'publicado so depois de reler estado e trilha');
   assert.equal(evento.seq, 1);
   const estado = await ler('piloto/estado/agentes/executor');
   assert.equal(estado.corpo.estado, 'trabalhando');

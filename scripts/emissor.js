@@ -24,6 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { validarEvento, AGENTES } = require('./esquema-evento');
+const { escrever, adaptadorArquivo, adaptadorFirebase } = require('./escrita');
 
 const DATABASE_URL_PADRAO =
   'https://nexus-piloto-orquestrador-default-rtdb.firebaseio.com';
@@ -149,6 +150,14 @@ class TransporteFirebase {
     await update(ref(this.db), caminhos);
   }
 
+  // Releitura pos-escrita: o ponto unico confere o conteudo que
+  // voltou do banco, nao so o retorno da publicacao.
+  async ler(caminho) {
+    const { ref, get } = this._sdk;
+    const snap = await get(ref(this.db, caminho));
+    return snap.exists() ? snap.val() : null;
+  }
+
   async registrarDesconexao(agente) {
     const { ref, onDisconnect } = this._sdk;
     // So estado e fazendo: atualizadoEm continua sendo o ultimo sinal
@@ -245,6 +254,9 @@ class Emissor {
       fala: evento.fazendo, fazendo: evento.fazendo,
       entrega: evento.entregaPara || null,
       tipo: evento.tipo, emissor: evento.emissor,
+      origem: { autor: evento.agente,
+        natureza: evento.agente === 'marco' ? 'humano' : 'ia',
+        registradoPor: evento.emissor },
       ocorridoEm, fim: ocorridoEm,
     };
     if (evento.pensando) registro.pensando = evento.pensando;
@@ -256,11 +268,17 @@ class Emissor {
         Math.round((Date.parse(ocorridoEm) - Date.parse(registro.inicio)) / 1000));
     }
     rodada.eventos.push(registro);
-    fs.mkdirSync(this.diretorio, { recursive: true });
-    fs.writeFileSync(this._arquivo(evento.rodadaId),
-      JSON.stringify(rodada, null, 2) + '\n');
+    // Ponto unico de escrita, com releitura: o arquivo so e
+    // considerado gravado depois de reler e conferir o conteudo.
+    await escrever({
+      tipo: 'evento', destino: 'arquivo',
+      origem: registro.origem,
+      conteudo: rodada,
+      adaptador: adaptadorArquivo(this._arquivo(evento.rodadaId)),
+    });
 
     let publicado = false;
+    let verificado = false;
     let erroPublicacao = null;
     if (this.transporte) {
       const situacao = evento.tipo === 'rodada.concluida' ? 'concluida'
@@ -276,17 +294,26 @@ class Emissor {
       }
       const iniciadaEm = rodada.eventos[0].ocorridoEm || ocorridoEm;
       try {
-        await this.transporte.publicar({
-          [`piloto/eventos/${evento.rodadaId}/ev-${String(seq).padStart(4, '0')}`]: evento,
-          [`piloto/estado/agentes/${evento.agente}`]: agenteEstado,
-          'piloto/estado/atualizadoEm': ocorridoEm,
-          'piloto/estado/rodada': {
-            id: evento.rodadaId,
-            titulo: (this.tituloRodada || rodada.titulo || 'Rodada ' + evento.rodadaId).slice(0, 160),
-            situacao, iniciadaEm, ultimoSeq: seq,
-          },
+        // Publica e RELE estado e trilha conferindo seq e conteudo.
+        // Divergencia vira erroPublicacao e publicado fica false:
+        // sucesso so depois da releitura bater.
+        const escrita = await escrever({
+          tipo: 'evento', destino: 'firebase',
+          origem: registro.origem,
+          conteudo: { caminhos: {
+            [`piloto/eventos/${evento.rodadaId}/ev-${String(seq).padStart(4, '0')}`]: evento,
+            [`piloto/estado/agentes/${evento.agente}`]: agenteEstado,
+            'piloto/estado/atualizadoEm': ocorridoEm,
+            'piloto/estado/rodada': {
+              id: evento.rodadaId,
+              titulo: (this.tituloRodada || rodada.titulo || 'Rodada ' + evento.rodadaId).slice(0, 160),
+              situacao, iniciadaEm, ultimoSeq: seq,
+            },
+          } },
+          adaptador: adaptadorFirebase(this.transporte),
         });
-        publicado = true;
+        verificado = escrita.verificado;
+        publicado = verificado;
         this._ultimoAgente = evento.agente;
         this._ultimoEstadoAgente = agenteEstado;
         this._rodadaAtual = evento.rodadaId;
@@ -297,7 +324,7 @@ class Emissor {
         erroPublicacao = e;
       }
     }
-    return { evento, registro, publicado, erroPublicacao };
+    return { evento, registro, publicado, verificado, erroPublicacao };
   }
 
   // Heartbeat: enquanto o emissor vive, renova o sinal do agente
@@ -310,9 +337,15 @@ class Emissor {
       if (!this._ultimoAgente) return;
       const quando = this._agora();
       try {
-        await this.transporte.publicar({
-          [`piloto/estado/agentes/${this._ultimoAgente}/atualizadoEm`]: quando,
-          'piloto/estado/atualizadoEm': quando,
+        await escrever({
+          tipo: 'status', destino: 'firebase',
+          origem: { autor: this._ultimoAgente,
+            natureza: this._ultimoAgente === 'marco' ? 'humano' : 'ia' },
+          conteudo: { caminhos: {
+            [`piloto/estado/agentes/${this._ultimoAgente}/atualizadoEm`]: quando,
+            'piloto/estado/atualizadoEm': quando,
+          } },
+          adaptador: adaptadorFirebase(this.transporte),
         });
       } catch { /* canal caiu: onDisconnect e o painel contam a historia */ }
     }, this.heartbeatMs);
